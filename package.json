@@ -9,12 +9,16 @@
   "scripts": {
     "dev:frontend": "pnpm --filter ./apps/frontend dev",
     "dev:backend": "pnpm --filter ./apps/backend start:dev",
+
     "build": "pnpm -r --if-present build",
     "lint": "pnpm -r --if-present lint",
     "test": "pnpm -r --if-present test",
+
     "db:up": "docker compose up -d postgres",
     "db:down": "docker compose down",
-    "db:logs": "docker compose logs -f postgres"
+    "db:status": "docker compose ps postgres",
+    "db:logs": "docker compose logs -f postgres",
+    "db:check": "pnpm --filter ./apps/backend db:check"
   },
   "packageManager": "pnpm@12.30.1"
 }
