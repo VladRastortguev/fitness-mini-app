@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:18
+
+    container_name: fitness-mini-app-postgres
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: fitness_mini_app
+      POSTGRES_USER: fitness_dev
+      POSTGRES_PASSWORD: fitness_dev_local_only
+
+    ports:
+      - "127.0.0.1:5433:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U fitness_dev -d fitness_mini_app"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:

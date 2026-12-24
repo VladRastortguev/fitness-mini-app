@@ -1,0 +1,20 @@
+{
+  "name": "fitness-mini-app",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=26.0.0 <27",
+    "pnpm": ">=12.0.0 <13"
+  },
+  "scripts": {
+    "dev:frontend": "pnpm --filter ./apps/frontend dev",
+    "dev:backend": "pnpm --filter ./apps/backend start:dev",
+    "build": "pnpm -r --if-present build",
+    "lint": "pnpm -r --if-present lint",
+    "test": "pnpm -r --if-present test",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:logs": "docker compose logs -f postgres"
+  },
+  "packageManager": "pnpm@12.30.1"
+}
