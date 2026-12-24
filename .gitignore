@@ -30,6 +30,9 @@ pnpm-debug.log*
 .vite/
 .turbo/
 
+# TypeScript build cache
+*.tsbuildinfo
+
 # Operating system
 .DS_Store
 Thumbs.db
