@@ -1,10 +1,23 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.tsx'
+import React from "react";
+import ReactDOM from "react-dom/client";
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+import App from "./App";
+import AdminApp from "./components/AdminApp/AdminApp";
+
+import "./index.css";
+
+const rootElement = document.getElementById("root");
+
+if (!rootElement) {
+  throw new Error("Root element was not found.");
+}
+
+const isAdminRoute =
+  window.location.pathname === "/admin" ||
+  window.location.pathname.startsWith("/admin/");
+
+ReactDOM.createRoot(rootElement).render(
+  <React.StrictMode>
+    {isAdminRoute ? <AdminApp /> : <App />}
+  </React.StrictMode>,
+);
