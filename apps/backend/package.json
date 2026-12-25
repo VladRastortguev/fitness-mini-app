@@ -21,6 +21,11 @@
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "db:check": "node ./scripts/check-db.mjs",
+    "db:migrate": "prisma db migrate",
+    "db:verify": "prisma db verify",
+    "migration:status": "prisma migration status",
+    "migration:list": "prisma migration list",
+    "migration:check": "prisma migration check",
     "contract:emit": "prisma contract emit"
   },
   "dependencies": {

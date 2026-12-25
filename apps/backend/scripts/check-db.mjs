@@ -14,17 +14,32 @@ if (!databaseUrl) {
   process.exit(1);
 }
 
+const contract = contractFromJson(contractJson);
+
 const db = postgres({
-  contract: contractFromJson(contractJson),
+  contract,
   url: databaseUrl,
 });
+
+let connected = false;
 
 try {
   await db.connect();
 
+  connected = true;
+
+  const query = db.sql.public.users
+    .select("id")
+    .limit(1)
+    .build();
+
+  const rows = await db.query(query);
+
   console.log("Успешное подключение к PostgreSQL через Prisma ORM 8.");
+  console.log("Таблица public.users доступна для запросов.");
+  console.log(`Получено строк: ${rows.length}`);
 } catch (error) {
-  console.error("Не удалось подключиться к PostgreSQL.");
+  console.error("Проверка PostgreSQL завершилась ошибкой.");
 
   if (error instanceof Error) {
     console.error(error.message);
@@ -34,5 +49,7 @@ try {
 
   process.exitCode = 1;
 } finally {
-  await db.close();
+  if (connected) {
+    await db.close();
+  }
 }

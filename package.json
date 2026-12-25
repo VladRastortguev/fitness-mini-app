@@ -18,7 +18,12 @@
     "db:down": "docker compose down",
     "db:status": "docker compose ps postgres",
     "db:logs": "docker compose logs -f postgres",
-    "db:check": "pnpm --filter ./apps/backend db:check"
+    "db:check": "pnpm --filter ./apps/backend db:check",
+    "db:migrate": "pnpm --filter ./apps/backend db:migrate",
+    "db:verify": "pnpm --filter ./apps/backend db:verify",
+    "db:migration:status": "pnpm --filter ./apps/backend migration:status",
+    "db:migration:list": "pnpm --filter ./apps/backend migration:list",
+    "db:migration:check": "pnpm --filter ./apps/backend migration:check"
   },
   "packageManager": "pnpm@12.30.1"
 }
