@@ -235,3 +235,5 @@ Current health endpoint:
 
 - [Database Architecture](docs/DATABASE.md)
 - [Development Roadmap](docs/DEVELOPMENT_ROADMAP.md)
+- [Authentication and User Profile](docs/AUTH_AND_PROFILE.md)
+- [Admin Panel](docs/ADMIN_PANEL.md)
