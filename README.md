@@ -230,3 +230,8 @@ Current health endpoint:
 - CP13 — Telegram Bot and notifications
 - CP14 — Educational materials
 - CP15 — Testing and release
+
+## Documentation
+
+- [Database Architecture](docs/DATABASE.md)
+- [Development Roadmap](docs/DEVELOPMENT_ROADMAP.md)

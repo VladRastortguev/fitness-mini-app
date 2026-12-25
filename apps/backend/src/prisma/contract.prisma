@@ -1,3 +1,4 @@
+
 // use prisma-8
 
 capabilities {
@@ -5,22 +6,1284 @@ capabilities {
   +postgresDriver
 }
 
-model User {
-  id        Int                @id @default(autoincrement())
-  email     String             @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+// ======================================================
+// ENUMS
+// ======================================================
+
+enum UserRole {
+  USER
+  ADMIN
+  SUPER_ADMIN
 }
 
-model Post {
-  id        Int                @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+enum UserStatus {
+  ACTIVE
+  BLOCKED
+  DELETED
+}
+
+enum AuthSessionType {
+  MINI_APP
+  ADMIN_OIDC
+}
+
+enum TrainingExperience {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum ActivityLevel {
+  SEDENTARY
+  LIGHTLY_ACTIVE
+  MODERATELY_ACTIVE
+  VERY_ACTIVE
+  EXTRA_ACTIVE
+}
+
+enum CalculationSex {
+  FEMALE
+  MALE
+}
+
+enum GoalType {
+  WEIGHT_LOSS
+  MUSCLE_GAIN
+  MAINTAIN_WEIGHT
+  GENERAL_FITNESS
+  STRENGTH
+}
+
+enum GoalStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum WeightUnit {
+  KG
+  LB
+}
+
+enum HeightUnit {
+  CM
+  INCH
+}
+
+enum ContentPublicationStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ModerationStatus {
+  NOT_REQUIRED
+  NOT_SUBMITTED
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum DifficultyLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum Weekday {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum ProgramAssignmentStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum ScheduledWorkoutStatus {
+  PLANNED
+  COMPLETED
+  SKIPPED
+  CANCELLED
+}
+
+enum WorkoutSessionStatus {
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum MeasurementType {
+  WEIGHT
+  BODY_FAT_PERCENT
+  WAIST
+  CHEST
+  HIPS
+  THIGH
+  ARM
+}
+
+enum MeasurementUnit {
+  KG
+  PERCENT
+  CM
+}
+
+enum FoodBaseUnit {
+  GRAM
+  MILLILITER
+}
+
+enum FoodQuantityUnit {
+  GRAM
+  MILLILITER
+  PORTION
+}
+
+enum FoodMealType {
+  BREAKFAST
+  LUNCH
+  DINNER
+  SNACK
+}
+
+enum NutritionCalculationMethod {
+  MIFFLIN_ST_JEOR
+  MANUAL
+}
+
+enum ConsentType {
+  TERMS
+  PRIVACY
+  CYCLE_DATA_PROCESSING
+}
+
+enum NotificationType {
+  WORKOUT_REMINDER
+  CYCLE_REMINDER
+}
+
+enum NotificationDeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+  CANCELLED
+}
+
+enum ContentEntityType {
+  EXERCISE
+  WORKOUT_PROGRAM
+  FOOD_PRODUCT
+}
+
+enum ModerationAction {
+  SUBMITTED
+  APPROVED
+  REJECTED
+  RETURNED_FOR_CHANGES
+}
+
+enum AdminTaskType {
+  CONTENT_DEPENDENCY_REVIEW
+  CONTENT_MODERATION
+  USER_REVIEW
+  GENERAL
+}
+
+enum AdminTaskStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  DISMISSED
+}
+
+enum AdminTaskItemStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+enum AdminEntityType {
+  USER
+  EXERCISE
+  WORKOUT_PROGRAM
+  FOOD_PRODUCT
+  EDUCATIONAL_ARTICLE
+  GENERAL
+}
+
+enum AdminReferenceType {
+  PROGRAM_TEMPLATE_EXERCISE
+  USER_PROGRAM_EXERCISE
+  WORKOUT_SESSION_EXERCISE
+  FOOD_DIARY_ENTRY
+}
+
+// ======================================================
+// USERS, AUTHENTICATION AND PROFILE
+// ======================================================
+
+model User {
+  id                       Uuid       @id @onCreate(uuid())
+  telegramUserId           BigInt     @unique @map("telegram_user_id")
+  telegramChatId           BigInt?    @unique @map("telegram_chat_id")
+  telegramUsername         String?    @map("telegram_username")
+  telegramUsernameNormalized String?  @unique @map("telegram_username_normalized")
+  firstName                String?    @map("first_name")
+  lastName                 String?    @map("last_name")
+  languageCode             String?    @map("language_code")
+
+  role                     UserRole   @default(USER)
+  status                   UserStatus @default(ACTIVE)
+
+  botStartedAt             DateTime?  @map("bot_started_at")
+  deletedAt                DateTime?  @map("deleted_at")
+
+  createdAt                DateTime   @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt                temporal.UpdatedAt @map("updated_at")
+
+  profile                  UserProfile?
+  settings                 UserSettings?
+  authSessions             AuthSession[]
+  goals                    UserGoal[]
+  consents                 UserConsent[]
+
+  uploadedMedia            MediaAsset[]
+
+  ownedExercises           Exercise[]       @relation("ExerciseOwner")
+  createdExercises         Exercise[]       @relation("ExerciseCreatedBy")
+  updatedExercises         Exercise[]       @relation("ExerciseUpdatedBy")
+
+  ownedPrograms            WorkoutProgram[] @relation("ProgramOwner")
+  createdPrograms          WorkoutProgram[] @relation("ProgramCreatedBy")
+  updatedPrograms          WorkoutProgram[] @relation("ProgramUpdatedBy")
+
+  programAssignments       UserProgramAssignment[]
+  workoutSessions          WorkoutSession[]
+  bodyMeasurements         BodyMeasurement[]
+
+  nutritionTargets         NutritionTarget[]
+  foodDiaryEntries         FoodDiaryEntry[]
+
+  ownedFoodProducts        FoodProduct[]    @relation("FoodProductOwner")
+  createdFoodProducts      FoodProduct[]    @relation("FoodProductCreatedBy")
+  updatedFoodProducts      FoodProduct[]    @relation("FoodProductUpdatedBy")
+
+  cycleSettings            CycleSettings?
+  menstrualPeriods         MenstrualPeriod[]
+
+  notificationPreferences  NotificationPreference[]
+  notificationDeliveries   NotificationDelivery[]
+
+  createdArticles          EducationalArticle[] @relation("ArticleCreatedBy")
+  updatedArticles          EducationalArticle[] @relation("ArticleUpdatedBy")
+
+  moderationEvents         ContentModerationEvent[] @relation("ModerationActor")
+
+  createdAdminTasks        AdminTask[] @relation("AdminTaskCreatedBy")
+  assignedAdminTasks       AdminTask[] @relation("AdminTaskAssignedTo")
+
+  adminNotifications       AdminNotification[]
+  adminAuditLogs           AdminAuditLog[]
+
+  @@index([status, role])
+  @@index([telegramUsername])
+  @@index([role], unique: true, where: sql`("role" = 'SUPER_ADMIN' AND "deleted_at" IS NULL)`, name: "one_super_admin_user")
+  @@map("users")
+}
+
+model AuthSession {
+  id             Uuid            @id @onCreate(uuid())
+  userId         Uuid            @map("user_id")
+  sessionType    AuthSessionType @map("session_type")
+  tokenHash      String          @unique @map("token_hash")
+
+  expiresAt      DateTime        @map("expires_at")
+  revokedAt      DateTime?       @map("revoked_at")
+  lastUsedAt     DateTime?       @map("last_used_at")
+
+  ipAddress      String?         @map("ip_address")
+  userAgent      String?         @map("user_agent")
+
+  createdAt      DateTime        @default(now()) @onCreate(now()) @map("created_at")
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([userId, revokedAt])
+  @@map("auth_sessions")
+}
+
+model UserProfile {
+  id                   Uuid                @id @onCreate(uuid())
+  userId               Uuid                @unique @map("user_id")
+
+  birthDate            Date?               @map("birth_date")
+  calculationSex       CalculationSex?     @map("calculation_sex")
+  heightCm             Decimal(as: string, precision: 5, scale: 2)? @map("height_cm")
+
+  trainingExperience   TrainingExperience? @map("training_experience")
+  activityLevel        ActivityLevel?      @map("activity_level")
+
+  createdAt            DateTime            @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt            temporal.UpdatedAt  @map("updated_at")
+
+  user                 User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@check(expression: sql`("height_cm" IS NULL OR "height_cm" > 0)`, name: "profile_height_positive")
+  @@map("user_profiles")
+}
+
+model UserSettings {
+  id          Uuid       @id @onCreate(uuid())
+  userId      Uuid       @unique @map("user_id")
+
+  timezone    String     @default("UTC")
+  language    String     @default("ru")
+
+  weightUnit  WeightUnit @default(KG) @map("weight_unit")
+  heightUnit  HeightUnit @default(CM) @map("height_unit")
+
+  createdAt   DateTime   @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt   temporal.UpdatedAt @map("updated_at")
+
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}
+
+model UserGoal {
+  id          Uuid       @id @onCreate(uuid())
+  userId      Uuid       @map("user_id")
+
+  goalType    GoalType   @map("goal_type")
+  targetValue Decimal(as: string, precision: 10, scale: 2)? @map("target_value")
+  targetUnit  String?    @map("target_unit")
+
+  status      GoalStatus @default(ACTIVE)
+
+  startedOn   Date       @map("started_on")
+  targetDate  Date?      @map("target_date")
+  completedAt DateTime?  @map("completed_at")
+
+  createdAt   DateTime   @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt   temporal.UpdatedAt @map("updated_at")
+
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([userId], unique: true, where: sql`("status" = 'ACTIVE')`, name: "one_active_goal_per_user")
+  @@map("user_goals")
+}
+
+model UserConsent {
+  id            Uuid        @id @onCreate(uuid())
+  userId        Uuid        @map("user_id")
+
+  consentType   ConsentType @map("consent_type")
+  policyVersion String      @map("policy_version")
+
+  grantedAt     DateTime    @default(now()) @onCreate(now()) @map("granted_at")
+  revokedAt     DateTime?   @map("revoked_at")
+
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, consentType, policyVersion])
+  @@index([userId, consentType])
+  @@map("user_consents")
+}
+
+// ======================================================
+// MEDIA
+// ======================================================
+
+model MediaAsset {
+  id               Uuid      @id @onCreate(uuid())
+  uploadedById     Uuid      @map("uploaded_by_id")
+
+  storageKey       String    @unique @map("storage_key")
+  originalFilename String    @map("original_filename")
+  mimeType         String    @map("mime_type")
+  sizeBytes        BigInt    @map("size_bytes")
+
+  createdAt        DateTime  @default(now()) @onCreate(now()) @map("created_at")
+
+  uploadedBy       User      @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+
+  exerciseMedia    ExerciseMedia[]
+  programCovers    WorkoutProgram[] @relation("ProgramCover")
+  articleCovers    EducationalArticle[] @relation("ArticleCover")
+
+  @@index([uploadedById, createdAt])
+  @@map("media_assets")
+}
+
+// ======================================================
+// EXERCISE CATALOG
+// ======================================================
+
+model MuscleGroup {
+  id          Uuid                  @id @onCreate(uuid())
+  name        String                @unique
+  slug        String                @unique
+  description String?
+
+  exercises   ExerciseMuscleGroup[]
+
+  @@map("muscle_groups")
+}
+
+model EquipmentItem {
+  id          Uuid                @id @onCreate(uuid())
+  name        String              @unique
+  slug        String              @unique
+  description String?
+
+  exercises   ExerciseEquipment[]
+
+  @@map("equipment_items")
+}
+
+model Exercise {
+  id                Uuid                    @id @onCreate(uuid())
+
+  name              String
+  slug              String                  @unique
+  description       String?
+  instructions      String?
+
+  difficulty        DifficultyLevel
+  publicationStatus ContentPublicationStatus @default(DRAFT) @map("publication_status")
+  moderationStatus  ModerationStatus         @default(NOT_SUBMITTED) @map("moderation_status")
+
+  ownerUserId       Uuid?                   @map("owner_user_id")
+  createdById       Uuid                    @map("created_by_id")
+  updatedById       Uuid?                   @map("updated_by_id")
+
+  publishedAt       DateTime?               @map("published_at")
+  archivedAt        DateTime?               @map("archived_at")
+
+  createdAt         DateTime                @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt         temporal.UpdatedAt      @map("updated_at")
+
+  owner             User?                   @relation("ExerciseOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  createdBy         User                    @relation("ExerciseCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy         User?                   @relation("ExerciseUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  muscleGroups      ExerciseMuscleGroup[]
+  equipment         ExerciseEquipment[]
+  media             ExerciseMedia[]
+
+  programLinks      ProgramDayExercise[]
+  userProgramLinks  UserProgramExercise[]
+  sessionLinks      WorkoutSessionExercise[]
+
+  @@index([ownerUserId, moderationStatus])
+  @@index([publicationStatus, difficulty])
+  @@index([name])
+  @@map("exercises")
+}
+
+model ExerciseMuscleGroup {
+  exerciseId    Uuid        @map("exercise_id")
+  muscleGroupId Uuid        @map("muscle_group_id")
+  isPrimary     Boolean     @default(false) @map("is_primary")
+
+  exercise      Exercise    @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  muscleGroup   MuscleGroup @relation(fields: [muscleGroupId], references: [id], onDelete: Restrict)
+
+  @@id([exerciseId, muscleGroupId])
+  @@index([muscleGroupId])
+  @@map("exercise_muscle_groups")
+}
+
+model ExerciseEquipment {
+  exerciseId  Uuid          @map("exercise_id")
+  equipmentId Uuid          @map("equipment_id")
+
+  exercise    Exercise      @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  equipment   EquipmentItem @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
+
+  @@id([exerciseId, equipmentId])
+  @@index([equipmentId])
+  @@map("exercise_equipment")
+}
+
+model ExerciseMedia {
+  id           Uuid       @id @onCreate(uuid())
+  exerciseId   Uuid       @map("exercise_id")
+  mediaAssetId Uuid       @map("media_asset_id")
+
+  sortOrder    Int        @default(0) @map("sort_order")
+  isPrimary    Boolean    @default(false) @map("is_primary")
+
+  exercise     Exercise   @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  mediaAsset   MediaAsset @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+
+  @@unique([exerciseId, mediaAssetId])
+  @@index([exerciseId, sortOrder])
+  @@map("exercise_media")
+}
+
+// ======================================================
+// WORKOUT PROGRAM TEMPLATES
+// ======================================================
+
+model WorkoutProgram {
+  id                Uuid                    @id @onCreate(uuid())
+
+  name              String
+  slug              String                  @unique
+  description       String?
+
+  goalType          GoalType                @map("goal_type")
+  difficulty        DifficultyLevel
+  durationWeeks     Int                     @map("duration_weeks")
+  version           Int                     @default(1)
+
+  coverMediaId      Uuid?                   @map("cover_media_id")
+
+  publicationStatus ContentPublicationStatus @default(DRAFT) @map("publication_status")
+  moderationStatus  ModerationStatus         @default(NOT_SUBMITTED) @map("moderation_status")
+
+  ownerUserId       Uuid?                   @map("owner_user_id")
+  createdById       Uuid                    @map("created_by_id")
+  updatedById       Uuid?                   @map("updated_by_id")
+
+  publishedAt       DateTime?               @map("published_at")
+  archivedAt        DateTime?               @map("archived_at")
+
+  createdAt         DateTime                @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt         temporal.UpdatedAt      @map("updated_at")
+
+  owner             User?                   @relation("ProgramOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  createdBy         User                    @relation("ProgramCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy         User?                   @relation("ProgramUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  coverMedia        MediaAsset?             @relation("ProgramCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+
+  weeks             ProgramWeek[]
+  assignments       UserProgramAssignment[]
+
+  @@index([ownerUserId, moderationStatus])
+  @@index(
+    [publicationStatus, goalType, difficulty],
+    name: "program_status_goal_diff_idx"
+  )
+  @@map("workout_programs")
+}
+
+model ProgramWeek {
+  id          Uuid           @id @onCreate(uuid())
+  programId   Uuid           @map("program_id")
+  weekNumber  Int            @map("week_number")
+
+  program     WorkoutProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+  days        ProgramDay[]
+
+  @@unique([programId, weekNumber])
+  @@check(expression: sql`("week_number" >= 1)`, name: "program_week_number_positive")
+  @@map("program_weeks")
+}
+
+model ProgramDay {
+  id           Uuid        @id @onCreate(uuid())
+  programWeekId Uuid       @map("program_week_id")
+
+  slotNumber   Int         @map("slot_number")
+  title        String
+  isRestDay    Boolean     @default(false) @map("is_rest_day")
+  notes        String?
+
+  programWeek  ProgramWeek @relation(fields: [programWeekId], references: [id], onDelete: Cascade)
+  exercises    ProgramDayExercise[]
+  userCopies   UserProgramDay[]
+
+  @@unique([programWeekId, slotNumber])
+  @@check(expression: sql`("slot_number" BETWEEN 1 AND 7)`, name: "program_day_slot_between_1_and_7")
+  @@map("program_days")
+}
+
+model ProgramDayExercise {
+  id                    Uuid       @id @onCreate(uuid())
+  programDayId          Uuid       @map("program_day_id")
+  exerciseId            Uuid       @map("exercise_id")
+
+  sortOrder             Int        @default(0) @map("sort_order")
+  targetSets            Int?       @map("target_sets")
+  repsMin               Int?       @map("reps_min")
+  repsMax               Int?       @map("reps_max")
+  targetDurationSeconds Int?       @map("target_duration_seconds")
+  restSeconds           Int?       @map("rest_seconds")
+  notes                 String?
+
+  programDay            ProgramDay @relation(fields: [programDayId], references: [id], onDelete: Cascade)
+  exercise              Exercise   @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+
+  userCopies            UserProgramExercise[]
+
+  @@unique([programDayId, sortOrder])
+  @@index([exerciseId])
+  @@check(expression: sql`("target_sets" IS NULL OR "target_sets" > 0)`, name: "program_exercise_sets_positive")
+  @@check(expression: sql`("reps_min" IS NULL OR "reps_min" > 0)`, name: "program_exercise_reps_min_positive")
+  @@check(expression: sql`("reps_max" IS NULL OR "reps_max" > 0)`, name: "program_exercise_reps_max_positive")
+  @@check(expression: sql`("reps_min" IS NULL OR "reps_max" IS NULL OR "reps_min" <= "reps_max")`, name: "program_exercise_reps_range_valid")
+  @@map("program_day_exercises")
+}
+
+// ======================================================
+// USER PROGRAM ASSIGNMENTS AND PERSONAL COPIES
+// ======================================================
+
+model UserProgramAssignment {
+  id                   Uuid                    @id @onCreate(uuid())
+  userId               Uuid                    @map("user_id")
+  programId            Uuid                    @map("program_id")
+
+  programNameSnapshot  String                  @map("program_name_snapshot")
+  sourceProgramVersion Int                     @map("source_program_version")
+
+  startDate            Date                    @map("start_date")
+  status               ProgramAssignmentStatus @default(ACTIVE)
+
+  pausedAt             DateTime?               @map("paused_at")
+  completedAt          DateTime?               @map("completed_at")
+  cancelledAt          DateTime?               @map("cancelled_at")
+
+  createdAt            DateTime                @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt            temporal.UpdatedAt      @map("updated_at")
+
+  user                 User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  program              WorkoutProgram          @relation(fields: [programId], references: [id], onDelete: Restrict)
+
+  days                 UserProgramDay[]
+  scheduledWorkouts    ScheduledWorkout[]
+
+  @@index([userId, status])
+  @@index([programId])
+  @@index([userId, startDate])
+  @@index([userId], unique: true, where: sql`("status" = 'ACTIVE')`, name: "one_active_program_per_user")
+  @@map("user_program_assignments")
+}
+
+model UserProgramDay {
+  id                 Uuid        @id @onCreate(uuid())
+  assignmentId       Uuid        @map("assignment_id")
+  sourceProgramDayId Uuid?       @map("source_program_day_id")
+
+  weekNumber         Int         @map("week_number")
+  slotNumber         Int         @map("slot_number")
+  weekday            Weekday
+
+  titleSnapshot      String      @map("title_snapshot")
+  isRestDay          Boolean     @default(false) @map("is_rest_day")
+  notesSnapshot      String?     @map("notes_snapshot")
+
+  assignment         UserProgramAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  sourceProgramDay   ProgramDay? @relation(fields: [sourceProgramDayId], references: [id], onDelete: SetNull)
+
+  exercises          UserProgramExercise[]
+  scheduledWorkouts  ScheduledWorkout[]
+
+  @@unique(
+    [assignmentId, weekNumber, slotNumber],
+    map: "user_day_week_slot_key"
+  )
+  @@unique(
+    [assignmentId, weekNumber, weekday],
+    map: "user_day_week_weekday_key"
+  )
+  @@check(expression: sql`("week_number" >= 1 AND "slot_number" BETWEEN 1 AND 7)`, name: "user_program_day_slot_valid")
+  @@index([assignmentId, weekday])
+  @@map("user_program_days")
+}
+
+model UserProgramExercise {
+  id                       Uuid       @id @onCreate(uuid())
+  userProgramDayId         Uuid       @map("user_program_day_id")
+
+  sourceProgramExerciseId  Uuid?      @map("source_program_exercise_id")
+  exerciseId               Uuid?      @map("exercise_id")
+
+  exerciseNameSnapshot     String     @map("exercise_name_snapshot")
+
+  sortOrder                Int        @default(0) @map("sort_order")
+  targetSets               Int?       @map("target_sets")
+  repsMin                  Int?       @map("reps_min")
+  repsMax                  Int?       @map("reps_max")
+  targetDurationSeconds    Int?       @map("target_duration_seconds")
+  restSeconds              Int?       @map("rest_seconds")
+  notes                    String?
+
+  userProgramDay           UserProgramDay @relation(fields: [userProgramDayId], references: [id], onDelete: Cascade)
+  sourceProgramExercise    ProgramDayExercise? @relation(fields: [sourceProgramExerciseId], references: [id], onDelete: SetNull)
+  exercise                 Exercise?   @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
+
+  sessionExercises         WorkoutSessionExercise[]
+
+  @@unique(
+    [userProgramDayId, sortOrder],
+    map: "user_program_exercise_order_key"
+  )
+  @@index([exerciseId])
+  @@map("user_program_exercises")
+}
+
+// ======================================================
+// SCHEDULED WORKOUTS AND WORKOUT HISTORY
+// ======================================================
+
+model ScheduledWorkout {
+  id                 Uuid                   @id @onCreate(uuid())
+  assignmentId       Uuid                   @map("assignment_id")
+  userProgramDayId   Uuid                   @map("user_program_day_id")
+
+  scheduledDate      Date                   @map("scheduled_date")
+  status             ScheduledWorkoutStatus @default(PLANNED)
+
+  completedAt        DateTime?              @map("completed_at")
+
+  createdAt          DateTime               @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt          temporal.UpdatedAt     @map("updated_at")
+
+  assignment         UserProgramAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  userProgramDay     UserProgramDay        @relation(fields: [userProgramDayId], references: [id], onDelete: Cascade)
+
+  session            WorkoutSession?
+
+  @@unique([assignmentId, scheduledDate])
+  @@index([scheduledDate, status])
+  @@index([assignmentId, status])
+  @@map("scheduled_workouts")
+}
+
+model WorkoutSession {
+  id                 Uuid                 @id @onCreate(uuid())
+  userId             Uuid                 @map("user_id")
+  scheduledWorkoutId Uuid?                @unique @map("scheduled_workout_id")
+
+  status             WorkoutSessionStatus @default(IN_PROGRESS)
+
+  startedAt          DateTime             @default(now()) @onCreate(now()) @map("started_at")
+  completedAt        DateTime?            @map("completed_at")
+  notes              String?
+
+  createdAt          DateTime             @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt          temporal.UpdatedAt   @map("updated_at")
+
+  user               User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scheduledWorkout  ScheduledWorkout?    @relation(fields: [scheduledWorkoutId], references: [id], onDelete: SetNull)
+
+  exercises          WorkoutSessionExercise[]
+
+  @@index([userId, startedAt])
+  @@index([userId, status])
+  @@map("workout_sessions")
+}
+
+model WorkoutSessionExercise {
+  id                    Uuid       @id @onCreate(uuid())
+  workoutSessionId      Uuid       @map("workout_session_id")
+
+  exerciseId            Uuid?      @map("exercise_id")
+  userProgramExerciseId Uuid?      @map("user_program_exercise_id")
+
+  exerciseNameSnapshot  String     @map("exercise_name_snapshot")
+  sortOrder             Int        @default(0) @map("sort_order")
+
+  plannedSets           Int?       @map("planned_sets")
+  plannedRepsMin        Int?       @map("planned_reps_min")
+  plannedRepsMax        Int?       @map("planned_reps_max")
+  plannedRestSeconds    Int?       @map("planned_rest_seconds")
+  notes                 String?
+
+  workoutSession        WorkoutSession @relation(fields: [workoutSessionId], references: [id], onDelete: Cascade)
+  exercise              Exercise?      @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
+  userProgramExercise   UserProgramExercise? @relation(fields: [userProgramExerciseId], references: [id], onDelete: SetNull)
+
+  sets                  WorkoutSet[]
+
+  @@unique(
+    [workoutSessionId, sortOrder],
+    map: "session_exercise_order_key"
+  )
+  @@map("workout_session_exercises")
+}
+
+model WorkoutSet {
+  id                Uuid                   @id @onCreate(uuid())
+  sessionExerciseId Uuid                   @map("session_exercise_id")
+
+  setNumber         Int                    @map("set_number")
+  plannedReps       Int?                   @map("planned_reps")
+  completedReps     Int?                   @map("completed_reps")
+  weightKg          Decimal(as: string, precision: 8, scale: 2)? @map("weight_kg")
+  durationSeconds   Int?                   @map("duration_seconds")
+  isCompleted       Boolean                @default(false) @map("is_completed")
+
+  createdAt         DateTime               @default(now()) @onCreate(now()) @map("created_at")
+
+  sessionExercise   WorkoutSessionExercise @relation(fields: [sessionExerciseId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionExerciseId, setNumber])
+  @@check(expression: sql`("set_number" >= 1)`, name: "workout_set_number_positive")
+  @@check(expression: sql`("completed_reps" IS NULL OR "completed_reps" >= 0)`, name: "workout_set_completed_reps_nonnegative")
+  @@check(expression: sql`("weight_kg" IS NULL OR "weight_kg" >= 0)`, name: "workout_set_weight_nonnegative")
+  @@map("workout_sets")
+}
+
+// ======================================================
+// BODY MEASUREMENTS
+// ======================================================
+
+model BodyMeasurement {
+  id              Uuid            @id @onCreate(uuid())
+  userId          Uuid            @map("user_id")
+
+  measurementType MeasurementType @map("measurement_type")
+  value           Decimal(as: string, precision: 10, scale: 2)
+  unit            MeasurementUnit
+
+  measuredAt      DateTime        @map("measured_at")
+  notes           String?
+
+  createdAt       DateTime        @default(now()) @onCreate(now()) @map("created_at")
+
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index(
+    [userId, measurementType, measuredAt],
+    name: "body_user_type_date_idx"
+  )
+  @@check(expression: sql`("value" >= 0)`, name: "body_measurement_value_nonnegative")
+  @@map("body_measurements")
+}
+
+// ======================================================
+// FOOD CATALOG AND NUTRITION
+// ======================================================
+
+model FoodCategory {
+  id        Uuid         @id @onCreate(uuid())
+  name      String       @unique
+  slug      String       @unique
+
+  products  FoodProduct[]
+
+  @@map("food_categories")
+}
+
+model FoodProduct {
+  id                    Uuid                    @id @onCreate(uuid())
+
+  categoryId            Uuid?                   @map("category_id")
+  name                  String
+  brand                 String?
+  description           String?
+
+  nutritionBasis        FoodBaseUnit            @map("nutrition_basis")
+
+  caloriesPer100        Decimal(as: string, precision: 8, scale: 2) @map("calories_per_100")
+  proteinPer100         Decimal(as: string, precision: 8, scale: 2) @map("protein_per_100")
+  fatPer100             Decimal(as: string, precision: 8, scale: 2) @map("fat_per_100")
+  carbsPer100           Decimal(as: string, precision: 8, scale: 2) @map("carbs_per_100")
+
+  publicationStatus     ContentPublicationStatus @default(DRAFT) @map("publication_status")
+  moderationStatus      ModerationStatus         @default(NOT_SUBMITTED) @map("moderation_status")
+
+  ownerUserId           Uuid?                   @map("owner_user_id")
+  createdById           Uuid                    @map("created_by_id")
+  updatedById           Uuid?                   @map("updated_by_id")
+
+  publishedAt           DateTime?               @map("published_at")
+  archivedAt            DateTime?               @map("archived_at")
+
+  createdAt             DateTime                @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt             temporal.UpdatedAt      @map("updated_at")
+
+  category              FoodCategory?           @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  owner                 User?                   @relation("FoodProductOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  createdBy             User                    @relation("FoodProductCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy             User?                   @relation("FoodProductUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  servings              FoodProductServing[]
+  diaryEntries          FoodDiaryEntry[]
+
+  @@index([ownerUserId, moderationStatus])
+  @@index([publicationStatus, categoryId])
+  @@index([name])
+  @@check(expression: sql`("calories_per_100" >= 0 AND "protein_per_100" >= 0 AND "fat_per_100" >= 0 AND "carbs_per_100" >= 0)`, name: "food_product_nutrition_nonnegative")
+  @@map("food_products")
+}
+
+model FoodProductServing {
+  id                   Uuid       @id @onCreate(uuid())
+  productId            Uuid       @map("product_id")
+
+  name                 String
+  quantityInBaseUnit   Decimal(as: string, precision: 10, scale: 2) @map("quantity_in_base_unit")
+
+  isDefault            Boolean    @default(false) @map("is_default")
+  sortOrder            Int        @default(0) @map("sort_order")
+
+  product              FoodProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  diaryEntries         FoodDiaryEntry[]
+
+  @@unique([productId, name])
+  @@index([productId, sortOrder])
+  @@check(expression: sql`("quantity_in_base_unit" > 0)`, name: "food_serving_quantity_positive")
+  @@map("food_product_servings")
+}
+
+model NutritionTarget {
+  id                    Uuid                       @id @onCreate(uuid())
+  userId                Uuid                       @map("user_id")
+
+  calculationMethod     NutritionCalculationMethod @map("calculation_method")
+  formulaVersion        String                     @map("formula_version")
+  goalType              GoalType                   @map("goal_type")
+
+  weightKgAtCalculation Decimal(as: string, precision: 8, scale: 2) @map("weight_kg_at_calculation")
+  heightCmAtCalculation Decimal(as: string, precision: 5, scale: 2)? @map("height_cm_at_calculation")
+  ageAtCalculation      Int?                       @map("age_at_calculation")
+
+  calculationSex        CalculationSex?             @map("calculation_sex")
+  activityLevel         ActivityLevel?              @map("activity_level")
+  activityFactor        Decimal(as: string, precision: 4, scale: 2)? @map("activity_factor")
+
+  bmrKcal               Decimal(as: string, precision: 8, scale: 2)? @map("bmr_kcal")
+  tdeeKcal              Decimal(as: string, precision: 8, scale: 2)? @map("tdee_kcal")
+
+  targetCalories        Decimal(as: string, precision: 8, scale: 2) @map("target_calories")
+  targetProteinG        Decimal(as: string, precision: 8, scale: 2)? @map("target_protein_g")
+  targetFatG            Decimal(as: string, precision: 8, scale: 2)? @map("target_fat_g")
+  targetCarbsG          Decimal(as: string, precision: 8, scale: 2)? @map("target_carbs_g")
+
+  effectiveFrom         DateTime                   @default(now()) @onCreate(now()) @map("effective_from")
+  effectiveTo           DateTime?                  @map("effective_to")
+
+  createdAt             DateTime                   @default(now()) @onCreate(now()) @map("created_at")
+
+  user                  User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, effectiveFrom])
+  @@index([userId], unique: true, where: sql`("effective_to" IS NULL)`, name: "one_current_nutrition_target_per_user")
+  @@check(expression: sql`("weight_kg_at_calculation" > 0 AND "target_calories" > 0)`, name: "nutrition_target_values_positive")
+  @@map("nutrition_targets")
+}
+
+model FoodDiaryEntry {
+  id                     Uuid             @id @onCreate(uuid())
+  userId                 Uuid             @map("user_id")
+
+  foodProductId          Uuid?            @map("food_product_id")
+  servingId              Uuid?            @map("serving_id")
+
+  productNameSnapshot    String           @map("product_name_snapshot")
+
+  mealType               FoodMealType     @map("meal_type")
+
+  quantityValue          Decimal(as: string, precision: 10, scale: 2) @map("quantity_value")
+  quantityUnit           FoodQuantityUnit @map("quantity_unit")
+
+  baseQuantitySnapshot   Decimal(as: string, precision: 10, scale: 2) @map("base_quantity_snapshot")
+  baseUnitSnapshot       FoodBaseUnit     @map("base_unit_snapshot")
+  servingNameSnapshot    String?          @map("serving_name_snapshot")
+
+  caloriesKcal           Decimal(as: string, precision: 8, scale: 2) @map("calories_kcal")
+  proteinG               Decimal(as: string, precision: 8, scale: 2) @map("protein_g")
+  fatG                   Decimal(as: string, precision: 8, scale: 2) @map("fat_g")
+  carbsG                 Decimal(as: string, precision: 8, scale: 2) @map("carbs_g")
+
+  eatenAt                DateTime         @map("eaten_at")
+  createdAt              DateTime         @default(now()) @onCreate(now()) @map("created_at")
+
+  user                   User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  foodProduct            FoodProduct?     @relation(fields: [foodProductId], references: [id], onDelete: SetNull)
+  serving                FoodProductServing? @relation(fields: [servingId], references: [id], onDelete: SetNull)
+
+  @@index([userId, eatenAt])
+  @@index([foodProductId])
+  @@check(expression: sql`("quantity_value" > 0 AND "base_quantity_snapshot" > 0)`, name: "food_diary_quantity_positive")
+  @@check(expression: sql`("quantity_unit" <> 'PORTION' OR "serving_id" IS NOT NULL)`, name: "food_diary_portion_requires_serving")
+  @@map("food_diary_entries")
+}
+
+// ======================================================
+// MENSTRUAL CYCLE
+// ======================================================
+
+model CycleSettings {
+  id                       Uuid      @id @onCreate(uuid())
+  userId                   Uuid      @unique @map("user_id")
+
+  averageCycleLengthDays   Int?      @map("average_cycle_length_days")
+  averagePeriodLengthDays  Int?      @map("average_period_length_days")
+
+  predictionsEnabled       Boolean   @default(true) @map("predictions_enabled")
+  trackingEnabled          Boolean   @default(true) @map("tracking_enabled")
+
+  createdAt                DateTime  @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt                temporal.UpdatedAt @map("updated_at")
+
+  user                     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("cycle_settings")
+}
+
+model MenstrualPeriod {
+  id          Uuid      @id @onCreate(uuid())
+  userId      Uuid      @map("user_id")
+
+  startDate   Date      @map("start_date")
+  endDate     Date?     @map("end_date")
+
+  createdAt   DateTime  @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt   temporal.UpdatedAt @map("updated_at")
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, startDate])
+  @@index([userId, startDate])
+  @@check(expression: sql`("end_date" IS NULL OR "end_date" >= "start_date")`, name: "menstrual_period_date_range_valid")
+  @@map("menstrual_periods")
+}
+
+// ======================================================
+// TELEGRAM NOTIFICATION PREFERENCES AND DELIVERY HISTORY
+// ======================================================
+
+model NotificationPreference {
+  id          Uuid             @id @onCreate(uuid())
+  userId      Uuid             @map("user_id")
+
+  type        NotificationType
+  enabled     Boolean          @default(true)
+
+  leadMinutes Int?             @map("lead_minutes")
+  leadDays    Int?             @map("lead_days")
+  localTime   Time?            @map("local_time")
+
+  createdAt   DateTime         @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt   temporal.UpdatedAt @map("updated_at")
+
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type])
+  @@map("notification_preferences")
+}
+
+model NotificationDelivery {
+  id                 Uuid                       @id @onCreate(uuid())
+  userId             Uuid                       @map("user_id")
+
+  type               NotificationType
+  scheduledAt        DateTime                   @map("scheduled_at")
+  sentAt             DateTime?                  @map("sent_at")
+
+  status             NotificationDeliveryStatus @default(PENDING)
+
+  telegramMessageId  BigInt?                    @map("telegram_message_id")
+  idempotencyKey     String                     @unique @map("idempotency_key")
+  failureCode        String?                    @map("failure_code")
+
+  createdAt          DateTime                   @default(now()) @onCreate(now()) @map("created_at")
+
+  user               User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, scheduledAt])
+  @@index([status, scheduledAt])
+  @@map("notification_deliveries")
+}
+
+// ======================================================
+// EDUCATIONAL CONTENT
+// ======================================================
+
+model EducationalCategory {
+  id          Uuid                 @id @onCreate(uuid())
+  name        String               @unique
+  slug        String               @unique
+  description String?
+
+  articles    EducationalArticle[]
+
+  @@map("educational_categories")
+}
+
+model EducationalArticle {
+  id             Uuid                    @id @onCreate(uuid())
+
+  categoryId     Uuid                    @map("category_id")
+  coverMediaId   Uuid?                   @map("cover_media_id")
+
+  title          String
+  slug           String                  @unique
+  excerpt        String?
+  bodyMarkdown   String                  @map("body_markdown")
+
+  publicationStatus ContentPublicationStatus @default(DRAFT) @map("publication_status")
+
+  createdById    Uuid                    @map("created_by_id")
+  updatedById    Uuid?                   @map("updated_by_id")
+
+  publishedAt    DateTime?               @map("published_at")
+  archivedAt     DateTime?               @map("archived_at")
+
+  createdAt      DateTime                @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt      temporal.UpdatedAt      @map("updated_at")
+
+  category       EducationalCategory     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  coverMedia     MediaAsset?             @relation("ArticleCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+
+  createdBy      User                    @relation("ArticleCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy      User?                   @relation("ArticleUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index(
+    [publicationStatus, categoryId],
+    name: "article_status_category_idx"
+  )
+  @@map("educational_articles")
+}
+
+// ======================================================
+// CONTENT MODERATION
+// ======================================================
+
+model ContentModerationEvent {
+  id             Uuid              @id @onCreate(uuid())
+
+  entityType     ContentEntityType @map("entity_type")
+  entityId       Uuid              @map("entity_id")
+
+  action         ModerationAction
+
+  fromStatus     ModerationStatus? @map("from_status")
+  toStatus       ModerationStatus? @map("to_status")
+
+  actorUserId    Uuid              @map("actor_user_id")
+  comment        String?
+
+  createdAt      DateTime          @default(now()) @onCreate(now()) @map("created_at")
+
+  actor          User              @relation("ModerationActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index(
+    [entityType, entityId, createdAt],
+    name: "moderation_entity_created_idx"
+  )
+  @@index(
+    [actorUserId, createdAt],
+    name: "moderation_actor_created_idx"
+  )
+  @@map("content_moderation_events")
+}
+
+// ======================================================
+// ADMIN TASKS, DEPENDENCIES, NOTIFICATIONS AND AUDIT
+// ======================================================
+
+model AdminTask {
+  id                 Uuid           @id @onCreate(uuid())
+
+  type               AdminTaskType
+  entityType         AdminEntityType @map("entity_type")
+  entityId           Uuid?          @map("entity_id")
+
+  title              String
+  description        String
+  dependencySnapshot Json(storage: jsonb)? @map("dependency_snapshot")
+
+  status             AdminTaskStatus @default(OPEN)
+
+  createdById        Uuid           @map("created_by_id")
+  assignedAdminId    Uuid?          @map("assigned_admin_id")
+
+  resolvedAt         DateTime?      @map("resolved_at")
+
+  createdAt          DateTime       @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt          temporal.UpdatedAt @map("updated_at")
+
+  createdBy          User           @relation("AdminTaskCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  assignedAdmin      User?          @relation("AdminTaskAssignedTo", fields: [assignedAdminId], references: [id], onDelete: SetNull)
+
+  items              AdminTaskItem[]
+  notifications      AdminNotification[]
+
+  @@index([status, createdAt])
+  @@index([entityType, entityId])
+  @@index([assignedAdminId, status])
+  @@map("admin_tasks")
+}
+
+model AdminTaskItem {
+  id                 Uuid                 @id @onCreate(uuid())
+  taskId             Uuid                 @map("task_id")
+
+  referenceType      AdminReferenceType   @map("reference_type")
+  referenceId        Uuid                 @map("reference_id")
+
+  recommendedAction  String               @map("recommended_action")
+  details            Json(storage: jsonb)?
+
+  status             AdminTaskItemStatus  @default(OPEN)
+  resolvedAt         DateTime?            @map("resolved_at")
+
+  createdAt          DateTime             @default(now()) @onCreate(now()) @map("created_at")
+
+  task               AdminTask            @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique(
+    [taskId, referenceType, referenceId],
+    map: "admin_task_reference_key"
+  )
+  @@index([referenceType, referenceId])
+  @@index([taskId, status])
+  @@map("admin_task_items")
+}
+
+model AdminNotification {
+  id          Uuid       @id @onCreate(uuid())
+  adminId     Uuid       @map("admin_id")
+  taskId      Uuid?      @map("task_id")
+
+  title       String
+  body        String
+
+  readAt      DateTime?  @map("read_at")
+  createdAt   DateTime   @default(now()) @onCreate(now()) @map("created_at")
+
+  admin       User       @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  task        AdminTask? @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  @@index([adminId, readAt, createdAt])
+  @@map("admin_notifications")
+}
+
+model AdminAuditLog {
+  id          Uuid      @id @onCreate(uuid())
+  adminId     Uuid      @map("admin_id")
+
+  action      String
+  entityType  String    @map("entity_type")
+  entityId    Uuid?     @map("entity_id")
+
+  beforeData  Json(storage: jsonb)? @map("before_data")
+  afterData   Json(storage: jsonb)? @map("after_data")
+
+  createdAt   DateTime  @default(now()) @onCreate(now()) @map("created_at")
+
+  admin       User      @relation(fields: [adminId], references: [id], onDelete: Restrict)
+
+  @@index([adminId, createdAt])
+  @@index([entityType, entityId])
+  @@map("admin_audit_logs")
 }
