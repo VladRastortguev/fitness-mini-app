@@ -49,3 +49,41 @@ export function startAdminLogin(): void {
     `${API_BASE_URL}/admin-auth/login`,
   );
 }
+
+export interface AdminUploadedMediaResponse {
+  id: string;
+  originalFilename: string;
+  mimeType: string;
+  sizeBytes: number;
+  url: string;
+}
+
+export async function adminUploadMedia(
+  file: File,
+): Promise<AdminUploadedMediaResponse> {
+  const formData = new FormData();
+
+  formData.append("file", file);
+
+  const response = await fetch(
+    `${API_BASE_URL}/admin/media/upload`,
+    {
+      method: "POST",
+      credentials: "include",
+      body: formData,
+    },
+  );
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const message =
+      typeof data?.message === "string"
+        ? data.message
+        : `Не удалось загрузить изображение: HTTP ${response.status}`;
+
+    throw new Error(message);
+  }
+
+  return data as AdminUploadedMediaResponse;
+}

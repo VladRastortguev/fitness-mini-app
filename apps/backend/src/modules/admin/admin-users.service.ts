@@ -11,7 +11,6 @@ import type { AuthContext } from "../../common/auth/auth.types.js";
 
 import { AdminUsersQueryDto } from "./dto/admin-users-query.dto.js";
 import { UpdateUserStatusDto } from "./dto/update-user-status.dto.js";
-import { UpdateUserRoleDto } from "../admin-access/dto/update-user-role.dto.js";
 
 @Injectable()
 export class AdminUsersService {
@@ -169,69 +168,6 @@ export class AdminUsersService {
       userId,
       status: dto.status,
       changed: target.status !== dto.status,
-    };
-  }
-
-  async updateRole(
-    actor: AuthContext,
-    userId: string,
-    dto: UpdateUserRoleDto,
-  ) {
-    if (actor.role !== "SUPER_ADMIN") {
-      throw new ForbiddenException(
-        "Only SUPER_ADMIN can manage administrator roles.",
-      );
-    }
-
-    if (actor.userId === userId) {
-      throw new ConflictException(
-        "You cannot change your own role.",
-      );
-    }
-
-    const target = await this.prisma.db.orm.public.User
-      .whereUnique({ id: userId })
-      .first();
-
-    if (!target) {
-      throw new NotFoundException("User not found.");
-    }
-
-    if (target.role === "SUPER_ADMIN") {
-      throw new ConflictException(
-        "SUPER_ADMIN role cannot be changed through this endpoint.",
-      );
-    }
-
-    await this.prisma.db.transaction(async (tx) => {
-      const updated = await tx.orm.public.User
-        .whereUnique({ id: userId })
-        .updateFirst({
-          role: dto.role,
-        });
-
-      if (!updated) {
-        throw new NotFoundException("User not found.");
-      }
-
-      await tx.orm.public.AdminAuditLog.create({
-        adminId: actor.userId,
-        action: "USER_ROLE_CHANGED",
-        entityType: "USER",
-        entityId: userId,
-        beforeData: {
-          role: target.role,
-        },
-        afterData: {
-          role: dto.role,
-        },
-      });
-    });
-
-    return {
-      userId,
-      role: dto.role,
-      changed: target.role !== dto.role,
     };
   }
 }

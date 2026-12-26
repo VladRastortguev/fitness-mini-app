@@ -8,6 +8,8 @@ import type { FormEvent } from "react";
 
 import { apiRequest } from "./lib/api";
 
+import ExerciseLibrary from "./components/ExerciseLibrary/ExerciseLibrary";
+
 import "./App.css";
 
 type UserRole = "USER" | "ADMIN" | "SUPER_ADMIN";
@@ -626,6 +628,8 @@ export default function App() {
           </button>
         </form>
       </section>
+
+      <ExerciseLibrary accessToken={accessToken} />
 
       <section className="account-card">
         <div>

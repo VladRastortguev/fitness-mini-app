@@ -1,10 +1,10 @@
 import {
+  Body,
   Controller,
   Get,
   Param,
   ParseUUIDPipe,
   Patch,
-  Body,
   Query,
   UseGuards,
 } from "@nestjs/common";
@@ -18,10 +18,8 @@ import { AdminSessionGuard } from "../../common/guards/admin-session.guard.js";
 import { RolesGuard } from "../../common/guards/roles.guard.js";
 
 import { AdminUsersService } from "./admin-users.service.js";
-
 import { AdminUsersQueryDto } from "./dto/admin-users-query.dto.js";
 import { UpdateUserStatusDto } from "./dto/update-user-status.dto.js";
-import { UpdateUserRoleDto } from "../admin-access/dto/update-user-role.dto.js";
 
 @Controller("admin/users")
 @UseGuards(AdminSessionGuard, RolesGuard)
@@ -54,21 +52,6 @@ export class AdminUsersController {
     @Body() dto: UpdateUserStatusDto,
   ) {
     return this.adminUsersService.updateStatus(
-      auth,
-      userId,
-      dto,
-    );
-  }
-
-  @Patch(":userId/role")
-  @Roles("SUPER_ADMIN")
-  async updateRole(
-    @CurrentAuth() auth: AuthContext,
-    @Param("userId", new ParseUUIDPipe({ version: "4" }))
-    userId: string,
-    @Body() dto: UpdateUserRoleDto,
-  ) {
-    return this.adminUsersService.updateRole(
       auth,
       userId,
       dto,
