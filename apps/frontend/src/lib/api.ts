@@ -73,3 +73,44 @@ export async function apiRequest<T>(
 }
 
 export { API_BASE_URL };
+
+export interface UploadedMediaResponse {
+  id: string;
+  originalFilename: string;
+  mimeType: string;
+  sizeBytes: number;
+  url: string;
+}
+
+export async function uploadMedia(
+  file: File,
+  accessToken: string,
+): Promise<UploadedMediaResponse> {
+  const formData = new FormData();
+
+  formData.append("file", file);
+
+  const response = await fetch(
+    `${API_BASE_URL}/media/upload`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: formData,
+    },
+  );
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const message =
+      typeof data?.message === "string"
+        ? data.message
+        : `Не удалось загрузить изображение: HTTP ${response.status}`;
+
+    throw new Error(message);
+  }
+
+  return data as UploadedMediaResponse;
+}

@@ -13,6 +13,7 @@ import {
 } from "../../lib/admin-api";
 
 import "./AdminApp.css";
+import ExercisesPage from "./pages/ExercisesPage";
 
 type AdminRole = "ADMIN" | "SUPER_ADMIN";
 type UserRole = "USER" | "ADMIN" | "SUPER_ADMIN";
@@ -100,6 +101,7 @@ interface AdminTask {
 type Page =
   | "overview"
   | "users"
+  | "exercises"
   | "moderation"
   | "tasks";
 
@@ -112,6 +114,7 @@ type AuthState =
 const PAGE_TITLES: Record<Page, string> = {
   overview: "Обзор",
   users: "Пользователи",
+  exercises: "Упражнения", 
   moderation: "Модерация",
   tasks: "Задачи",
 };
@@ -503,6 +506,7 @@ export default function AdminApp() {
             [
               ["overview", "Обзор"],
               ["users", "Пользователи"],
+              ["exercises", "Упражнения"],
               ["moderation", "Модерация"],
               ["tasks", "Задачи"],
             ] as const
@@ -768,6 +772,10 @@ export default function AdminApp() {
               <Loading />
             )}
           </section>
+        )}
+
+        {page === "exercises" && (
+          <ExercisesPage />
         )}
 
         {page === "moderation" && (

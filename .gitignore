@@ -40,3 +40,6 @@ Thumbs.db
 # Editors
 .idea/
 .vscode/
+
+# Uploaded media
+apps/backend/uploads/

@@ -1,0 +1,193 @@
+.exercise-library {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.exercise-library-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.exercise-library-heading > div > span {
+  color: #8a6cda;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.exercise-library-heading h2 {
+  margin: 7px 0;
+  font-size: 20px;
+}
+
+.exercise-library-heading p {
+  margin: 0;
+  color: #89839b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.exercise-library-heading button {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.exercise-library-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.exercise-library-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #eeeaf5;
+  border-radius: 17px;
+  background: white;
+  box-shadow: 0 8px 26px rgba(89, 72, 131, 0.035);
+}
+
+.exercise-library-cover {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  background: #f1edf7;
+}
+
+.exercise-library-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 15px;
+}
+
+.exercise-library-card-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.exercise-library-card-heading h3 {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.exercise-library-card-heading span {
+  width: fit-content;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: #f0eafa;
+  color: #7251c9;
+  font-size: 10px;
+}
+
+.exercise-library-card-content > p {
+  margin: 0;
+  color: #817a90;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.exercise-library-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.exercise-library-tags span {
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: #f7f5fa;
+  color: #77718b;
+  font-size: 9px;
+}
+
+.exercise-library-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.exercise-library-card-actions button {
+  min-height: 30px;
+  margin: 0;
+  padding: 0 9px;
+  background: #f0eafa;
+  color: #7251c9;
+  font-size: 10px;
+}
+
+.exercise-library-card-actions button.danger {
+  background: #fff0ef;
+  color: #b94b45;
+}
+
+.exercise-library-empty,
+.exercise-library-details {
+  padding: 20px;
+  border: 1px solid #eeeaf5;
+  border-radius: 15px;
+  background: white;
+  color: #89839b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.exercise-library-details h3 {
+  margin: 0 0 12px;
+  color: #282436;
+  font-size: 14px;
+}
+
+.exercise-library-details > div {
+  padding: 10px 0;
+  border-top: 1px solid #f0edf4;
+}
+
+.exercise-library-details strong {
+  display: block;
+  color: #625c72;
+  font-size: 12px;
+}
+
+.exercise-library-details span {
+  font-size: 10px;
+}
+
+.exercise-library-details p {
+  margin: 5px 0 0;
+  color: #b94b45;
+}
+
+.exercise-library-message {
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.exercise-library-message.error {
+  background: #fff0ef;
+  color: #b94b45;
+}
+
+.exercise-library-message.success {
+  background: #e9f7ef;
+  color: #27794b;
+}
+
+@media (max-width: 600px) {
+  .exercise-library-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .exercise-library-grid {
+    grid-template-columns: 1fr;
+  }
+}

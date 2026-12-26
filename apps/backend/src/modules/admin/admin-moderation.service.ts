@@ -328,6 +328,45 @@ export class AdminModerationService {
         comment: dto.comment ?? null,
       });
 
+      const moderationTasks = await tx.orm.public.AdminTask
+        .where({
+          type: "CONTENT_MODERATION",
+          entityType,
+          entityId,
+        })
+          .all();
+
+      for (const task of moderationTasks) {
+        if (
+          task.status === "OPEN" ||
+          task.status === "IN_PROGRESS"
+        ) {
+          await tx.orm.public.AdminTask
+            .whereUnique({ id: task.id })
+            .updateFirst({
+              status: "RESOLVED",
+              resolvedAt: new Date(),
+            });
+        }
+      }
+
+      await tx.orm.public.AdminAuditLog.create({
+        adminId: actor.userId,
+        action:
+          dto.action === "APPROVE"
+            ? `CONTENT_${entityType}_APPROVED`
+            : `CONTENT_${entityType}_REJECTED`,
+          entityType,
+          entityId,
+          beforeData: {
+          moderationStatus: "PENDING",
+          },
+          afterData: {
+            moderationStatus,
+            comment: dto.comment ?? null,
+          },
+        });
+
       return {
         success: true,
         entityType,

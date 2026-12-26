@@ -26,7 +26,8 @@
     "migration:status": "prisma migration status",
     "migration:list": "prisma migration list",
     "migration:check": "prisma migration check",
-    "contract:emit": "prisma contract emit"
+    "contract:emit": "prisma contract emit",
+    "seed:exercise-dictionaries": "node ./scripts/seed-exercise-dictionaries.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

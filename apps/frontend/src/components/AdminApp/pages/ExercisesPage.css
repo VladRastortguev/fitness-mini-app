@@ -1,0 +1,197 @@
+.admin-exercises-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.admin-exercises-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.admin-exercises-heading h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.admin-exercises-heading p {
+  margin: 7px 0 0;
+  color: #8d879d;
+  font-size: 12px;
+}
+
+.admin-exercises-heading button {
+  flex-shrink: 0;
+}
+
+.admin-exercises-filters {
+  display: flex;
+  gap: 10px;
+  padding: 15px;
+  border: 1px solid #ece7f3;
+  border-radius: 14px;
+  background: white;
+}
+
+.admin-exercises-filters input {
+  flex: 1;
+  margin: 0;
+}
+
+.admin-exercises-filters select {
+  max-width: 190px;
+  margin: 0;
+}
+
+.admin-exercises-filters button {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.admin-exercises-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.admin-exercise-card {
+  overflow: hidden;
+  min-width: 0;
+  border: 1px solid #ece7f3;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 8px 24px rgba(89, 72, 131, 0.035);
+}
+
+.admin-exercise-card > img {
+  display: block;
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  background: #f1edf7;
+}
+
+.admin-exercise-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 17px;
+}
+
+.admin-exercise-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.admin-exercise-card-heading h3 {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.admin-exercise-card-heading span {
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: #f0eafa;
+  color: #7251c9;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.admin-exercise-card-body > p {
+  margin: 0;
+  color: #81798f;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.admin-exercise-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.admin-exercise-tags span {
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: #f7f5fa;
+  color: #77718b;
+  font-size: 9px;
+}
+
+.admin-exercise-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.admin-exercises-total {
+  color: #8d879d;
+  font-size: 11px;
+  text-align: right;
+}
+
+.admin-exercise-archive-dialog {
+  padding: 20px;
+  border: 1px solid #e7e0f0;
+  border-radius: 15px;
+  background: white;
+}
+
+.admin-exercise-archive-dialog h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.admin-exercise-archive-dialog p {
+  color: #81798f;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-exercise-archive-dialog > div:not(.admin-exercises-dialog-actions) {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0edf4;
+  color: #77718b;
+  font-size: 12px;
+}
+
+.admin-exercise-archive-dialog > div strong {
+  color: #302a40;
+}
+
+.admin-exercises-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 15px;
+}
+
+.admin-exercises-dialog-actions button {
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .admin-exercises-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-exercises-filters {
+    flex-direction: column;
+  }
+
+  .admin-exercises-filters select {
+    max-width: none;
+  }
+
+  .admin-exercises-grid {
+    grid-template-columns: 1fr;
+  }
+}

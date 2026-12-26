@@ -44,6 +44,12 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException("Session not found.");
     }
 
+    if (session.sessionType !== "MINI_APP") {
+      throw new UnauthorizedException(
+        "Invalid session type.",
+      );
+    }
+
     if (session.revokedAt !== null) {
       throw new UnauthorizedException("Session has been revoked.");
     }
