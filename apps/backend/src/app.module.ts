@@ -13,6 +13,10 @@ import { AdminModule } from "./modules/admin/admin.module.js";
 import { AdminAccessModule } from "./modules/admin-access/admin-access.module.js";
 
 import { ExercisesModule } from "./modules/exercises/exercises.module.js";
+import { ProgramsModule } from "./modules/programs/programs.module.js";
+import { UserProgramsModule } from "./modules/user-programs/user-programs.module.js";
+import { WorkoutSessionsModule } from "./modules/workout-sessions/workout-sessions.module.js";
+import { MeasurementsModule } from "./modules/measurements/measurements.module.js";
 
 @Module({
   imports: [
@@ -26,6 +30,10 @@ import { ExercisesModule } from "./modules/exercises/exercises.module.js";
     AdminAccessModule,
 
     ExercisesModule,
+    ProgramsModule,
+    UserProgramsModule,
+    WorkoutSessionsModule,
+    MeasurementsModule,
   ],
   controllers: [
     AppController,

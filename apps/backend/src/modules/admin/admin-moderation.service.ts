@@ -6,10 +6,9 @@ import {
 } from "@nestjs/common";
 
 import { PrismaService } from "../../prisma/prisma.service.js";
-
 import type { AuthContext } from "../../common/auth/auth.types.js";
-
 import { ModerateContentDto } from "./dto/moderate-content.dto.js";
+import { ProgramsService } from "../programs/programs.service.js";
 
 type ContentEntityType =
   | "EXERCISE"
@@ -20,6 +19,7 @@ type ContentEntityType =
 export class AdminModerationService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly programsService: ProgramsService,
   ) {}
 
   async listPending() {
@@ -236,23 +236,11 @@ export class AdminModerationService {
                 );
               }
 
-              for (const link of exerciseLinks) {
-                const exercise = await tx.orm.public.Exercise
-                  .whereUnique({ id: link.exerciseId })
-                  .first();
-
-                if (
-                  !exercise ||
-                  exercise.ownerUserId !== null ||
-                  exercise.publicationStatus !== "PUBLISHED" ||
-                  !["APPROVED", "NOT_REQUIRED"].includes(
-                    exercise.moderationStatus,
-                  )
-                ) {
-                  throw new ConflictException(
-                    `Program contains unavailable exercise: ${link.exerciseId}`,
-                  );
-                }
+              if (dto.action === "APPROVE") {
+                await this.programsService.assertPublishable(
+                  entityId,
+                  tx,
+                );
               }
             }
           }

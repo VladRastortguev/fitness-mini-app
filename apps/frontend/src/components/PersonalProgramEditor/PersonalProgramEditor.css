@@ -1,0 +1,228 @@
+.personal-program-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.personal-editor-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.personal-editor-heading > div > span {
+  color: #8062d7;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.personal-editor-heading h2 {
+  margin: 6px 0;
+  font-size: 18px;
+}
+
+.personal-editor-heading p {
+  margin: 0;
+  color: #89839b;
+  font-size: 11px;
+}
+
+.personal-editor-back {
+  margin: 0;
+  padding: 8px 12px;
+  background: #f0ebf8;
+  color: #795bbd;
+  font-size: 10px;
+}
+
+.personal-editor-layout {
+  display: grid;
+  grid-template-columns: minmax(160px, 220px) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.personal-editor-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.personal-editor-sidebar section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.personal-editor-sidebar h3 {
+  margin: 0 0 5px;
+  font-size: 11px;
+}
+
+.personal-editor-sidebar button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  margin: 0;
+  padding: 9px;
+  border: 1px solid #eeeaf5;
+  border-radius: 8px;
+  background: white;
+  color: #5f566f;
+  font-size: 10px;
+  text-align: left;
+}
+
+.personal-editor-sidebar button.active {
+  border-color: #bca9df;
+  background: #f6f2fb;
+  color: #6b4ba9;
+}
+
+.personal-editor-sidebar button small {
+  margin-top: 4px;
+  color: #89839b;
+  font-size: 9px;
+}
+
+.personal-editor-content {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #eeeaf5;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.personal-editor-content h3,
+.personal-editor-content h4 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.personal-editor-content label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #6c647c;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.personal-editor-content input,
+.personal-editor-content select,
+.personal-editor-content textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid #e8e2ef;
+  border-radius: 8px;
+  background: white;
+  color: #302a40;
+  font: inherit;
+  font-size: 11px;
+}
+
+.personal-editor-content textarea {
+  resize: vertical;
+}
+
+.personal-editor-exercises {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.personal-editor-add {
+  display: flex;
+  gap: 8px;
+}
+
+.personal-editor-add select {
+  flex: 1;
+}
+
+.personal-editor-add button {
+  margin: 0;
+  padding: 9px 12px;
+  background: #795bbd;
+  color: white;
+  font-size: 10px;
+}
+
+.personal-editor-exercise {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 12px;
+  border: 1px solid #eeeaf5;
+  border-radius: 9px;
+  background: #faf9fc;
+}
+
+.personal-editor-exercise-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.personal-editor-exercise-heading strong {
+  font-size: 11px;
+}
+
+.personal-editor-exercise-heading button {
+  margin: 0;
+  padding: 6px 8px;
+  background: #fff0f2;
+  color: #b34e63;
+  font-size: 9px;
+}
+
+.personal-editor-exercise-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.personal-editor-save {
+  align-self: flex-start;
+  margin: 0;
+  padding: 11px 15px;
+  background: #795bbd;
+  color: white;
+  font-size: 11px;
+}
+
+.personal-editor-error,
+.personal-editor-success {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 10px;
+}
+
+.personal-editor-error {
+  background: #fff0ef;
+  color: #b94b45;
+}
+
+.personal-editor-success {
+  background: #e9f7ef;
+  color: #34814f;
+}
+
+@media (max-width: 650px) {
+  .personal-editor-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .personal-editor-sidebar {
+    max-height: 270px;
+    overflow-y: auto;
+  }
+}
