@@ -9,6 +9,8 @@ import type { FormEvent } from "react";
 import { apiRequest } from "./lib/api";
 
 import ExerciseLibrary from "./components/ExerciseLibrary/ExerciseLibrary";
+import ProgramCatalog from "./components/ProgramCatalog/ProgramCatalog";
+import TrainingDashboard from "./components/TrainingDashboard/TrainingDashboard";
 
 import "./App.css";
 
@@ -630,6 +632,11 @@ export default function App() {
       </section>
 
       <ExerciseLibrary accessToken={accessToken} />
+      <ProgramCatalog accessToken={accessToken}  timezone={settings.timezone}/>
+      <TrainingDashboard
+        accessToken={accessToken}
+        timezone={settings.timezone}
+      />
 
       <section className="account-card">
         <div>

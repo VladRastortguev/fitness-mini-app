@@ -15,10 +15,13 @@ import { AdminDashboardService } from "./admin-dashboard.service.js";
 import { AdminTasksService } from "./admin-tasks.service.js";
 import { AdminModerationService } from "./admin-moderation.service.js";
 
+import { ProgramsModule } from "../programs/programs.module.js";
+
 @Module({
   imports: [
     PrismaModule,
     AdminAuthModule,
+    ProgramsModule,
   ],
   controllers: [
     AdminUsersController,

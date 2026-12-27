@@ -14,6 +14,7 @@ import {
 
 import "./AdminApp.css";
 import ExercisesPage from "./pages/ExercisesPage";
+import ProgramsPage from "./pages/ProgramsPage";
 
 type AdminRole = "ADMIN" | "SUPER_ADMIN";
 type UserRole = "USER" | "ADMIN" | "SUPER_ADMIN";
@@ -102,6 +103,7 @@ type Page =
   | "overview"
   | "users"
   | "exercises"
+  | "programs"
   | "moderation"
   | "tasks";
 
@@ -114,7 +116,8 @@ type AuthState =
 const PAGE_TITLES: Record<Page, string> = {
   overview: "Обзор",
   users: "Пользователи",
-  exercises: "Упражнения", 
+  exercises: "Упражнения",
+  programs: "Программы", 
   moderation: "Модерация",
   tasks: "Задачи",
 };
@@ -507,6 +510,7 @@ export default function AdminApp() {
               ["overview", "Обзор"],
               ["users", "Пользователи"],
               ["exercises", "Упражнения"],
+              ["programs", "Программы"],
               ["moderation", "Модерация"],
               ["tasks", "Задачи"],
             ] as const
@@ -776,6 +780,10 @@ export default function AdminApp() {
 
         {page === "exercises" && (
           <ExercisesPage />
+        )}
+
+        {page === "programs" && (
+          <ProgramsPage />
         )}
 
         {page === "moderation" && (

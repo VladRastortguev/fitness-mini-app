@@ -1,0 +1,654 @@
+.training-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+}
+
+.training-dashboard-heading,
+.training-calendar-heading,
+.training-section-heading,
+.training-assignment-top,
+.training-event-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.training-dashboard-heading > div > span {
+  color: #8062d7;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.training-dashboard-heading h2 {
+  margin: 6px 0;
+  font-size: 20px;
+}
+
+.training-dashboard-heading p,
+.training-calendar-heading p {
+  margin: 0;
+  color: #89839b;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.training-refresh-button {
+  margin: 0;
+  padding: 9px 12px;
+  background: #f0ebf8;
+  color: #7354bb;
+  font-size: 10px;
+}
+
+.training-message {
+  padding: 11px 13px;
+  border-radius: 9px;
+  font-size: 11px;
+}
+
+.training-message.error {
+  background: #fff0ef;
+  color: #b94b45;
+}
+
+.training-message.success {
+  background: #e9f7ef;
+  color: #27794b;
+}
+
+.training-section {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 17px;
+  border: 1px solid #eeeaf5;
+  border-radius: 15px;
+  background: #fff;
+  min-width: 0;
+}
+
+.training-section-heading {
+  align-items: center;
+}
+
+.training-section-heading h3,
+.training-calendar-heading h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.training-section-heading > span {
+  min-width: 23px;
+  height: 23px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f0ebf8;
+  color: #795bbd;
+  font-size: 10px;
+}
+
+.training-assignment-card {
+  padding: 16px;
+  border: 1px solid #e2dbee;
+  border-radius: 12px;
+  background: #faf9fc;
+}
+
+.training-assignment-card.active {
+  border-color: #dfd6ed;
+}
+
+.training-assignment-top > div > span {
+  color: #368b55;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.training-assignment-top h3 {
+  margin: 5px 0;
+  font-size: 15px;
+}
+
+.training-assignment-top > strong {
+  color: #7d748b;
+  font-size: 10px;
+}
+
+.training-assignment-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.training-assignment-info span {
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: #f0ecf7;
+  color: #786e8e;
+  font-size: 9px;
+}
+
+.training-assignment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.training-assignment-actions button,
+.training-assignment-row button,
+.training-weekday-editor > button,
+.training-reschedule-form button {
+  margin: 0;
+  min-height: 37px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #795bbd;
+  color: white;
+  font-size: 10px;
+}
+
+.training-assignment-actions button.secondary,
+.training-reschedule-form button.secondary {
+  border: 1px solid #e1dbea;
+  background: #fff;
+  color: #665c79;
+}
+
+.training-assignment-actions button.danger {
+  background: #fff0f2;
+  color: #b34e63;
+}
+
+.training-weekday-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 17px;
+  padding-top: 15px;
+  border-top: 1px solid #e8e2ef;
+}
+
+.training-weekday-editor h4 {
+  margin: 0;
+  font-size: 12px;
+}
+
+.training-weekday-editor > p {
+  margin: 0;
+  color: #89839b;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.training-weekday-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.training-weekday-options label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 35px;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid #ebe5f2;
+  border-radius: 8px;
+  background: white;
+}
+
+.training-weekday-options input {
+  width: 14px;
+  min-height: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: #795bbd;
+}
+
+.training-weekday-options label span {
+  color: #635b72;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.training-weekday-editor > button {
+  align-self: flex-start;
+}
+
+.training-empty {
+  padding: 18px;
+  border: 1px dashed #e2dcea;
+  border-radius: 10px;
+  color: #89839b;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.training-empty.compact {
+  padding: 11px;
+}
+
+.training-assignments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.training-assignment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #eeeaf5;
+  border-radius: 10px;
+  background: #faf9fc;
+}
+
+.training-assignment-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.training-assignment-row strong {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.training-assignment-row span {
+  color: #89839b;
+  font-size: 9px;
+}
+
+.training-calendar-heading {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.training-month-navigation {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.training-month-navigation button {
+  width: 32px;
+  min-height: 32px;
+  margin: 0;
+  padding: 0;
+  background: #f1edf7;
+  color: #795bbd;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.training-month-navigation strong {
+  min-width: 132px;
+  font-size: 11px;
+  text-align: center;
+}
+
+.training-calendar {
+  width: 100%;
+  min-width: 0;
+}
+
+.training-calendar-weekdays,
+.training-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.training-calendar-weekdays {
+  margin-bottom: 7px;
+}
+
+.training-calendar-weekdays > div {
+  color: #8d879d;
+  font-size: 10px;
+  text-align: center;
+}
+
+.training-calendar-day {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  min-height: 47px;
+  margin: 0;
+  padding: 4px 1px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: #f8f6fb;
+  color: #4a4358;
+  font-size: 11px;
+}
+
+.training-calendar-day:hover:not(:disabled) {
+  background: #f0ebf8;
+}
+
+.training-calendar-day.outside {
+  opacity: 0.35;
+}
+
+.training-calendar-day.today {
+  border-color: #967bd0;
+}
+
+.training-calendar-day.selected {
+  background: #795bbd;
+  color: white;
+}
+
+.training-calendar-day small {
+  color: inherit;
+  font-size: 8px;
+}
+
+.training-calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.training-calendar-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #858094;
+  font-size: 9px;
+}
+
+.training-calendar-legend i,
+.completed-dot,
+.planned-dot,
+.skipped-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.completed-dot {
+  background: #39a36a;
+}
+
+.planned-dot {
+  background: #8969cc;
+}
+
+.skipped-dot {
+  background: #d29a4d;
+}
+
+.training-calendar-day > i {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+}
+
+.training-selected-date {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-top: 14px;
+  border-top: 1px solid #eeeaf5;
+}
+
+.training-selected-date h4 {
+  margin: 0;
+  font-size: 12px;
+}
+
+.training-event-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid #eeeaf5;
+  border-radius: 10px;
+  background: #faf9fc;
+}
+
+.training-event-heading {
+  align-items: flex-start;
+}
+
+.training-event-heading > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.training-event-heading strong {
+  font-size: 11px;
+}
+
+.training-event-heading > div > span {
+  color: #89839b;
+  font-size: 9px;
+}
+
+.training-event-status {
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: #f0ebf8;
+  color: #795bbd;
+  font-size: 8px;
+  white-space: nowrap;
+}
+
+.training-event-status.completed {
+  background: #e8f6ed;
+  color: #368b55;
+}
+
+.training-event-status.skipped {
+  background: #fff4e5;
+  color: #ad7936;
+}
+
+.training-event-status.cancelled {
+  background: #efedf0;
+  color: #777;
+}
+
+.training-event-exercises {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.training-event-exercises > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.training-event-exercises strong {
+  font-size: 10px;
+}
+
+.training-event-exercises span {
+  color: #858094;
+  font-size: 9px;
+}
+
+.training-event-card > p {
+  margin: 0;
+  color: #858094;
+  font-size: 10px;
+}
+
+.training-reschedule-button {
+  align-self: flex-start;
+  min-height: 34px;
+  margin: 0;
+  padding: 7px 10px;
+  background: #f0ebf8;
+  color: #795bbd;
+  font-size: 9px;
+}
+
+.training-reschedule-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #e8e2ef;
+  border-radius: 10px;
+  background: #faf9fc;
+}
+
+.training-reschedule-form h4 {
+  margin: 0;
+  font-size: 12px;
+}
+
+.training-reschedule-form p {
+  margin: 0;
+  color: #89839b;
+  font-size: 10px;
+}
+
+.training-reschedule-form label {
+  margin: 0;
+}
+
+.training-reschedule-form > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 520px) {
+  .training-section {
+    padding: 12px;
+  }
+
+  .training-calendar-day {
+    min-height: 41px;
+    font-size: 10px;
+  }
+
+  .training-weekday-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .training-assignment-top {
+    flex-direction: column;
+  }
+
+  .training-calendar-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .training-dashboard-heading {
+    flex-wrap: wrap;
+  }
+
+  .training-assignment-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.training-event-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.training-event-actions button {
+  min-height: 33px;
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 7px;
+  font-size: 9px;
+}
+
+.training-start-button {
+  background: #398b57;
+  color: #fff;
+}
+
+.training-skip-button {
+  background: #fff0f2;
+  color: #b34e63;
+}
+
+.training-workout-history {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 15px;
+  padding-top: 14px;
+  border-top: 1px solid #eeeaf5;
+}
+
+.training-workout-history > h4 {
+  margin: 0;
+  font-size: 12px;
+}
+
+.training-history-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr auto auto;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 11px;
+  border: 1px solid #eeeaf5;
+  border-radius: 9px;
+  background: #faf9fc;
+  color: #514a61;
+  text-align: left;
+}
+
+.training-history-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.training-history-row strong {
+  font-size: 10px;
+}
+
+.training-history-row span {
+  color: #89839b;
+  font-size: 9px;
+}
+
+.training-history-row:hover {
+  background: #f4f0fa;
+}
+
+@media (max-width: 520px) {
+  .training-history-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
