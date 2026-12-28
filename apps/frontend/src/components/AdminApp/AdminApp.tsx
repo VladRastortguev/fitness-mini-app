@@ -15,6 +15,7 @@ import {
 import "./AdminApp.css";
 import ExercisesPage from "./pages/ExercisesPage";
 import ProgramsPage from "./pages/ProgramsPage";
+import FoodProductsPage from "./pages/FoodProductsPage";
 
 type AdminRole = "ADMIN" | "SUPER_ADMIN";
 type UserRole = "USER" | "ADMIN" | "SUPER_ADMIN";
@@ -104,6 +105,7 @@ type Page =
   | "users"
   | "exercises"
   | "programs"
+  | "food-products"
   | "moderation"
   | "tasks";
 
@@ -118,6 +120,7 @@ const PAGE_TITLES: Record<Page, string> = {
   users: "Пользователи",
   exercises: "Упражнения",
   programs: "Программы", 
+  "food-products": "Продукты питания",
   moderation: "Модерация",
   tasks: "Задачи",
 };
@@ -511,6 +514,7 @@ export default function AdminApp() {
               ["users", "Пользователи"],
               ["exercises", "Упражнения"],
               ["programs", "Программы"],
+              ["food-products", "Продукты питания"],
               ["moderation", "Модерация"],
               ["tasks", "Задачи"],
             ] as const
@@ -784,6 +788,10 @@ export default function AdminApp() {
 
         {page === "programs" && (
           <ProgramsPage />
+        )}
+
+        {page === "food-products" && (
+          <FoodProductsPage />
         )}
 
         {page === "moderation" && (

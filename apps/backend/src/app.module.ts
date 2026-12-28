@@ -17,6 +17,12 @@ import { ProgramsModule } from "./modules/programs/programs.module.js";
 import { UserProgramsModule } from "./modules/user-programs/user-programs.module.js";
 import { WorkoutSessionsModule } from "./modules/workout-sessions/workout-sessions.module.js";
 import { MeasurementsModule } from "./modules/measurements/measurements.module.js";
+import { FoodProductsModule } from "./modules/food-products/food-products.module.js";
+import { NutritionModule } from "./modules/nutrition/nutrition.module.js";
+import { CycleModule } from "./modules/cycle/cycle.module.js";
+import { AnalyticsModule } from "./modules/analytics/analytics.module.js";
+import { BotModule } from "./modules/bot/bot.module.js";
+import { NotificationsModule } from "./modules/notifications/notifications.module.js";
 
 @Module({
   imports: [
@@ -34,6 +40,13 @@ import { MeasurementsModule } from "./modules/measurements/measurements.module.j
     UserProgramsModule,
     WorkoutSessionsModule,
     MeasurementsModule,
+
+    FoodProductsModule,
+    NutritionModule,
+    CycleModule,
+    AnalyticsModule,
+    BotModule,
+    NotificationsModule,
   ],
   controllers: [
     AppController,

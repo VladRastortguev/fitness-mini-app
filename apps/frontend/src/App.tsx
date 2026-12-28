@@ -12,6 +12,11 @@ import ExerciseLibrary from "./components/ExerciseLibrary/ExerciseLibrary";
 import ProgramCatalog from "./components/ProgramCatalog/ProgramCatalog";
 import TrainingDashboard from "./components/TrainingDashboard/TrainingDashboard";
 
+import NutritionDashboard from "./components/Wellness/NutritionDashboard";
+import CycleDashboard from "./components/Wellness/CycleDashboard";
+import AnalyticsDashboard from "./components/Wellness/AnalyticsDashboard";
+import NotificationSettings from "./components/Wellness/NotificationSettings";
+
 import "./App.css";
 
 type UserRole = "USER" | "ADMIN" | "SUPER_ADMIN";
@@ -636,6 +641,22 @@ export default function App() {
       <TrainingDashboard
         accessToken={accessToken}
         timezone={settings.timezone}
+      />
+
+      <NutritionDashboard
+        accessToken={accessToken}
+      />
+
+      <CycleDashboard
+        accessToken={accessToken}
+      />
+
+      <AnalyticsDashboard
+        accessToken={accessToken}
+      />
+
+      <NotificationSettings
+        accessToken={accessToken}
       />
 
       <section className="account-card">

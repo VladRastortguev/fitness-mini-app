@@ -788,8 +788,6 @@ export default function TrainingDashboard({
     });
   };
 
-  <BodyMeasurements accessToken={accessToken} />
-
   // ---------------------------------------------------------------------------
   // MONTH NAVIGATION
   // ---------------------------------------------------------------------------
@@ -1415,6 +1413,8 @@ export default function TrainingDashboard({
               ))
             )}
           </div>
+
+          <BodyMeasurements accessToken={accessToken} />
         </>
       )}
     </section>

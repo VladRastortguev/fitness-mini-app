@@ -1,0 +1,443 @@
+[
+  {
+    "id": "dropCheckConstraint.nutrition_targets.nutrition_target_values_positive_3fcecef3",
+    "label": "Drop check constraint \"nutrition_target_values_positive_3fcecef3\" on \"nutrition_targets\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "nutrition_target_values_positive_3fcecef3",
+        "table": "nutrition_targets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"nutrition_target_values_positive_3fcecef3\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "nutrition_target_values_positive_3fcecef3",
+          "public",
+          "\"public\".\"nutrition_targets\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"nutrition_target_values_positive_3fcecef3\" on \"nutrition_targets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"nutrition_target_values_positive_3fcecef3\"",
+        "sql": "ALTER TABLE \"public\".\"nutrition_targets\" DROP CONSTRAINT \"nutrition_target_values_positive_3fcecef3\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"nutrition_target_values_positive_3fcecef3\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "nutrition_target_values_positive_3fcecef3",
+          "public",
+          "\"public\".\"nutrition_targets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"nutrition_target_values_positive_3fcecef3\" on \"nutrition_targets\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.nutrition_targets.macro_target_mode",
+    "label": "Add column \"macro_target_mode\" to \"nutrition_targets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "macro_target_mode",
+        "table": "nutrition_targets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"macro_target_mode\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "nutrition_targets",
+          "macro_target_mode"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"macro_target_mode\" on \"nutrition_targets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"macro_target_mode\"",
+        "sql": "ALTER TABLE \"public\".\"nutrition_targets\" ADD COLUMN \"macro_target_mode\" text DEFAULT 'GRAMS' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"macro_target_mode\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "nutrition_targets",
+          "macro_target_mode"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"macro_target_mode\" on \"nutrition_targets\""
+        }
+      },
+      {
+        "description": "verify column \"macro_target_mode\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "nutrition_targets",
+          "macro_target_mode",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"macro_target_mode\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "nutrition_targets",
+          "macro_target_mode",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.nutrition_targets.target_carbs_percent",
+    "label": "Add column \"target_carbs_percent\" to \"nutrition_targets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "target_carbs_percent",
+        "table": "nutrition_targets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"target_carbs_percent\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "nutrition_targets",
+          "target_carbs_percent"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"target_carbs_percent\" on \"nutrition_targets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"target_carbs_percent\"",
+        "sql": "ALTER TABLE \"public\".\"nutrition_targets\" ADD COLUMN \"target_carbs_percent\" numeric(5,2)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"target_carbs_percent\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "nutrition_targets",
+          "target_carbs_percent"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"target_carbs_percent\" on \"nutrition_targets\""
+        }
+      },
+      {
+        "description": "verify column \"target_carbs_percent\" has type \"numeric(5,2)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "nutrition_targets",
+          "target_carbs_percent",
+          "numeric(5,2)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.nutrition_targets.target_fat_percent",
+    "label": "Add column \"target_fat_percent\" to \"nutrition_targets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "target_fat_percent",
+        "table": "nutrition_targets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"target_fat_percent\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "nutrition_targets",
+          "target_fat_percent"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"target_fat_percent\" on \"nutrition_targets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"target_fat_percent\"",
+        "sql": "ALTER TABLE \"public\".\"nutrition_targets\" ADD COLUMN \"target_fat_percent\" numeric(5,2)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"target_fat_percent\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "nutrition_targets",
+          "target_fat_percent"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"target_fat_percent\" on \"nutrition_targets\""
+        }
+      },
+      {
+        "description": "verify column \"target_fat_percent\" has type \"numeric(5,2)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "nutrition_targets",
+          "target_fat_percent",
+          "numeric(5,2)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.nutrition_targets.target_protein_percent",
+    "label": "Add column \"target_protein_percent\" to \"nutrition_targets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "target_protein_percent",
+        "table": "nutrition_targets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"target_protein_percent\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "nutrition_targets",
+          "target_protein_percent"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"target_protein_percent\" on \"nutrition_targets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"target_protein_percent\"",
+        "sql": "ALTER TABLE \"public\".\"nutrition_targets\" ADD COLUMN \"target_protein_percent\" numeric(5,2)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"target_protein_percent\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "nutrition_targets",
+          "target_protein_percent"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"target_protein_percent\" on \"nutrition_targets\""
+        }
+      },
+      {
+        "description": "verify column \"target_protein_percent\" has type \"numeric(5,2)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "nutrition_targets",
+          "target_protein_percent",
+          "numeric(5,2)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.dropNotNull.nutrition_targets.weight_kg_at_calculation",
+    "label": "Drop NOT NULL on \"nutrition_targets\".\"weight_kg_at_calculation\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "weight_kg_at_calculation",
+        "table": "nutrition_targets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"weight_kg_at_calculation\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "nutrition_targets",
+          "weight_kg_at_calculation"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"weight_kg_at_calculation\" on \"nutrition_targets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop NOT NULL on \"weight_kg_at_calculation\"",
+        "sql": "ALTER TABLE \"public\".\"nutrition_targets\" ALTER COLUMN \"weight_kg_at_calculation\" DROP NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"weight_kg_at_calculation\" is nullable",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "nutrition_targets",
+          "weight_kg_at_calculation",
+          "YES"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.nutrition_targets.nutrition_target_values_positive_db02fd53",
+    "label": "Add check constraint \"nutrition_target_values_positive_db02fd53\" on \"nutrition_targets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "nutrition_target_values_positive_db02fd53",
+        "table": "nutrition_targets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"nutrition_target_values_positive_db02fd53\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "nutrition_target_values_positive_db02fd53",
+          "public",
+          "\"public\".\"nutrition_targets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"nutrition_target_values_positive_db02fd53\" on \"nutrition_targets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"nutrition_target_values_positive_db02fd53\"",
+        "sql": "ALTER TABLE \"public\".\"nutrition_targets\" ADD CONSTRAINT \"nutrition_target_values_positive_db02fd53\" CHECK (((\"weight_kg_at_calculation\" IS NULL OR \"weight_kg_at_calculation\" > 0) AND \"target_calories\" > 0))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"nutrition_target_values_positive_db02fd53\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "nutrition_target_values_positive_db02fd53",
+          "public",
+          "\"public\".\"nutrition_targets\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.nutrition_targets.nutrition_targets_macro_target_mode_check_60a86570",
+    "label": "Add check constraint \"nutrition_targets_macro_target_mode_check_60a86570\" on \"nutrition_targets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "nutrition_targets_macro_target_mode_check_60a86570",
+        "table": "nutrition_targets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"nutrition_targets_macro_target_mode_check_60a86570\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "nutrition_targets_macro_target_mode_check_60a86570",
+          "public",
+          "\"public\".\"nutrition_targets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"nutrition_targets_macro_target_mode_check_60a86570\" on \"nutrition_targets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"nutrition_targets_macro_target_mode_check_60a86570\"",
+        "sql": "ALTER TABLE \"public\".\"nutrition_targets\" ADD CONSTRAINT \"nutrition_targets_macro_target_mode_check_60a86570\" CHECK (\"macro_target_mode\" IN ('PERCENTAGES', 'GRAMS'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"nutrition_targets_macro_target_mode_check_60a86570\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "nutrition_targets_macro_target_mode_check_60a86570",
+          "public",
+          "\"public\".\"nutrition_targets\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]
