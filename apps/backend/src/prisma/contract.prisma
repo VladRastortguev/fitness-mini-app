@@ -159,6 +159,11 @@ enum NutritionCalculationMethod {
   MANUAL
 }
 
+enum MacroTargetMode {
+  PERCENTAGES
+  GRAMS
+}
+
 enum ConsentType {
   TERMS
   PRIVACY
@@ -951,7 +956,7 @@ model NutritionTarget {
   formulaVersion        String                     @map("formula_version")
   goalType              GoalType                   @map("goal_type")
 
-  weightKgAtCalculation Decimal(as: string, precision: 8, scale: 2) @map("weight_kg_at_calculation")
+  weightKgAtCalculation Decimal(as: string, precision: 8, scale: 2)? @map("weight_kg_at_calculation")
   heightCmAtCalculation Decimal(as: string, precision: 5, scale: 2)? @map("height_cm_at_calculation")
   ageAtCalculation      Int?                       @map("age_at_calculation")
 
@@ -967,6 +972,12 @@ model NutritionTarget {
   targetFatG            Decimal(as: string, precision: 8, scale: 2)? @map("target_fat_g")
   targetCarbsG          Decimal(as: string, precision: 8, scale: 2)? @map("target_carbs_g")
 
+  macroTargetMode MacroTargetMode @default(GRAMS) @map("macro_target_mode")
+
+  targetProteinPercent Decimal(as: string, precision: 5, scale: 2)? @map("target_protein_percent")
+  targetFatPercent Decimal(as: string, precision: 5, scale: 2)? @map("target_fat_percent")
+  targetCarbsPercent Decimal(as: string, precision: 5, scale: 2)? @map("target_carbs_percent")
+
   effectiveFrom         DateTime                   @default(now()) @onCreate(now()) @map("effective_from")
   effectiveTo           DateTime?                  @map("effective_to")
 
@@ -976,7 +987,7 @@ model NutritionTarget {
 
   @@index([userId, effectiveFrom])
   @@index([userId], unique: true, where: sql`("effective_to" IS NULL)`, name: "one_current_nutrition_target_per_user")
-  @@check(expression: sql`("weight_kg_at_calculation" > 0 AND "target_calories" > 0)`, name: "nutrition_target_values_positive")
+  @@check(expression: sql`(("weight_kg_at_calculation" IS NULL OR "weight_kg_at_calculation" > 0) AND "target_calories" > 0)`, name: "nutrition_target_values_positive")
   @@map("nutrition_targets")
 }
 

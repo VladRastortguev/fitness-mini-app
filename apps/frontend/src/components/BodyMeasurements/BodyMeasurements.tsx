@@ -190,7 +190,10 @@ export default function BodyMeasurements({
   const [chartType, setChartType] =
     useState<MeasurementType>("WEIGHT");
 
-  const [period, setPeriod] =
+  const [chartPeriod, setChartPeriod] =
+    useState<PeriodFilter>("90");
+
+  const [historyPeriod, setHistoryPeriod] =
     useState<PeriodFilter>("90");
 
   const [loading, setLoading] =
@@ -262,7 +265,7 @@ export default function BodyMeasurements({
   }, [accessToken]);
 
   const filteredHistory = useMemo(() => {
-    const periodStart = getPeriodStart(period);
+    const periodStart = getPeriodStart(historyPeriod);
 
     return measurements
       .filter((item) => {
@@ -293,11 +296,11 @@ export default function BodyMeasurements({
   }, [
     measurements,
     historyFilter,
-    period,
+    historyPeriod,
   ]);
 
   const chartMeasurements = useMemo(() => {
-    const periodStart = getPeriodStart(period);
+    const periodStart = getPeriodStart(chartPeriod);
 
     return measurements
       .filter((item) => {
@@ -324,7 +327,7 @@ export default function BodyMeasurements({
   }, [
     measurements,
     chartType,
-    period,
+    chartPeriod,
   ]);
 
   const latestMeasurement =
@@ -733,9 +736,9 @@ export default function BodyMeasurements({
               <span>Период</span>
 
               <select
-                value={period}
+                value={chartPeriod}
                 onChange={(event) =>
-                  setPeriod(
+                  setChartPeriod(
                     event.target.value as PeriodFilter,
                   )
                 }
@@ -908,9 +911,9 @@ export default function BodyMeasurements({
             <span>Период</span>
 
             <select
-              value={period}
+              value={historyPeriod}
               onChange={(event) =>
-                setPeriod(
+                setHistoryPeriod(
                   event.target.value as PeriodFilter,
                 )
               }

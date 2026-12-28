@@ -7,6 +7,7 @@ import {
   Max,
   MaxLength,
   Min,
+  ValidateIf
 } from "class-validator";
 
 import { Type } from "class-transformer";
@@ -18,18 +19,18 @@ import type {
 } from "./create-measurement.dto.js";
 
 export class UpdateMeasurementDto {
-  @IsOptional()
+  @ValidateIf((_object, value) => value !== undefined)
   @IsIn(MEASUREMENT_TYPES)
   measurementType?: MeasurementType;
 
-  @IsOptional()
+  @ValidateIf((_object, value) => value !== undefined)
   @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0.01)
   @Max(500)
   value?: number;
 
-  @IsOptional()
+  @ValidateIf((_object, value) => value !== undefined)
   @IsDateString()
   measuredAt?: string;
 

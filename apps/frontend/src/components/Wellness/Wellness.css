@@ -1,0 +1,201 @@
+.wellness-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.wellness-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.wellness-heading span {
+  color: #897bb7;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.wellness-heading h2 {
+  margin: 6px 0;
+  font-size: 23px;
+}
+
+.wellness-heading p {
+  margin: 0;
+  color: #8a8798;
+  font-size: 13px;
+}
+
+.wellness-card {
+  padding: 18px;
+  border: 1px solid #eeebf5;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(49, 39, 90, 0.035);
+}
+
+.wellness-card h3 {
+  margin: 0 0 16px;
+  font-size: 16px;
+}
+
+.wellness-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.wellness-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #777487;
+  font-size: 12px;
+}
+
+.wellness-card input,
+.wellness-card select {
+  width: 100%;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid #e8e5f0;
+  border-radius: 10px;
+  background: #fff;
+  color: #29263a;
+  font: inherit;
+  font-size: 14px;
+}
+
+.wellness-card button {
+  min-height: 39px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #7567b6;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.wellness-card button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.wellness-secondary {
+  border: 1px solid #e8e5f0;
+  border-radius: 9px;
+  padding: 8px 11px;
+  background: #fff;
+  color: #6558a4;
+}
+
+.wellness-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.wellness-stats-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px;
+  border-radius: 12px;
+  background: #f7f5fc;
+}
+
+.wellness-stats-grid span,
+.wellness-stats-grid small {
+  color: #89869a;
+  font-size: 11px;
+}
+
+.wellness-stats-grid strong {
+  font-size: 20px;
+}
+
+.wellness-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.wellness-list article,
+.wellness-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid #f0eef5;
+}
+
+.wellness-list article:last-child {
+  border-bottom: 0;
+}
+
+.wellness-list article > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wellness-list small {
+  color: #8f8b9e;
+  font-size: 11px;
+}
+
+.wellness-list button {
+  background: #f1eff9;
+  color: #6558a4;
+}
+
+.wellness-checkbox {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 9px !important;
+}
+
+.wellness-checkbox input {
+  width: auto;
+}
+
+.wellness-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.wellness-alert {
+  padding: 12px 14px;
+  border-radius: 11px;
+  font-size: 13px;
+}
+
+.wellness-alert.error {
+  background: #fff0f0;
+  color: #ad444c;
+}
+
+.wellness-alert.success {
+  background: #eff9f1;
+  color: #397c4b;
+}
+
+@media (max-width: 480px) {
+  .wellness-stats-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .wellness-card {
+    padding: 14px;
+  }
+}

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'210c4280772c3fff77d8c54b3e5b4323dfc136b6399f110d6f6b7dda1886422b'>;
+  StorageHashBase<'d92571aaad9606289d6e227732295ca344e1cf9b263565772fc3c0df79a8face'>;
 export type ExecutionHash =
   ExecutionHashBase<'5225e4aef31b0cb4bf2e6b1c6425490d84a5e84b36d607c8d6292140aede1a44'>;
 export type ProfileHash =
@@ -460,6 +460,10 @@ type FieldTypeOverrides = {
           readonly input:
             'WEIGHT_LOSS' | 'MUSCLE_GAIN' | 'MAINTAIN_WEIGHT' | 'GENERAL_FITNESS' | 'STRENGTH';
         };
+        readonly macroTargetMode: {
+          readonly output: 'PERCENTAGES' | 'GRAMS';
+          readonly input: 'PERCENTAGES' | 'GRAMS';
+        };
       };
       readonly ScheduledWorkout: {
         readonly status: {
@@ -742,6 +746,10 @@ type ColumnTypeOverrides = {
           'WEIGHT_LOSS' | 'MUSCLE_GAIN' | 'MAINTAIN_WEIGHT' | 'GENERAL_FITNESS' | 'STRENGTH';
         readonly input:
           'WEIGHT_LOSS' | 'MUSCLE_GAIN' | 'MAINTAIN_WEIGHT' | 'GENERAL_FITNESS' | 'STRENGTH';
+      };
+      readonly macro_target_mode: {
+        readonly output: 'PERCENTAGES' | 'GRAMS';
+        readonly input: 'PERCENTAGES' | 'GRAMS';
       };
     };
     readonly scheduled_workouts: {
@@ -1205,10 +1213,14 @@ export namespace Models {
     goalType: FieldOutputTypes['public']['NutritionTarget']['goalType'];
     heightCmAtCalculation: FieldOutputTypes['public']['NutritionTarget']['heightCmAtCalculation'];
     id: FieldOutputTypes['public']['NutritionTarget']['id'];
+    macroTargetMode: FieldOutputTypes['public']['NutritionTarget']['macroTargetMode'];
     targetCalories: FieldOutputTypes['public']['NutritionTarget']['targetCalories'];
     targetCarbsG: FieldOutputTypes['public']['NutritionTarget']['targetCarbsG'];
+    targetCarbsPercent: FieldOutputTypes['public']['NutritionTarget']['targetCarbsPercent'];
     targetFatG: FieldOutputTypes['public']['NutritionTarget']['targetFatG'];
+    targetFatPercent: FieldOutputTypes['public']['NutritionTarget']['targetFatPercent'];
     targetProteinG: FieldOutputTypes['public']['NutritionTarget']['targetProteinG'];
+    targetProteinPercent: FieldOutputTypes['public']['NutritionTarget']['targetProteinPercent'];
     tdeeKcal: FieldOutputTypes['public']['NutritionTarget']['tdeeKcal'];
     userId: FieldOutputTypes['public']['NutritionTarget']['userId'];
     weightKgAtCalculation: FieldOutputTypes['public']['NutritionTarget']['weightKgAtCalculation'];
@@ -4036,6 +4048,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly macro_target_mode: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'GRAMS'>;
+                  };
+                  readonly many: false;
+                };
                 readonly target_calories: {
                   readonly dataType: 'pg/numeric';
                   readonly codecId: 'pg/numeric@1';
@@ -4050,6 +4072,13 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 8; readonly scale: 2 };
                   readonly many: false;
                 };
+                readonly target_carbs_percent: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 5; readonly scale: 2 };
+                  readonly many: false;
+                };
                 readonly target_fat_g: {
                   readonly dataType: 'pg/numeric';
                   readonly codecId: 'pg/numeric@1';
@@ -4057,11 +4086,25 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 8; readonly scale: 2 };
                   readonly many: false;
                 };
+                readonly target_fat_percent: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 5; readonly scale: 2 };
+                  readonly many: false;
+                };
                 readonly target_protein_g: {
                   readonly dataType: 'pg/numeric';
                   readonly codecId: 'pg/numeric@1';
                   readonly nullable: true;
                   readonly typeParams: { readonly precision: 8; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly target_protein_percent: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 5; readonly scale: 2 };
                   readonly many: false;
                 };
                 readonly tdee_kcal: {
@@ -4080,7 +4123,7 @@ type ContractBase = Omit<
                 readonly weight_kg_at_calculation: {
                   readonly dataType: 'pg/numeric';
                   readonly codecId: 'pg/numeric@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly typeParams: { readonly precision: 8; readonly scale: 2 };
                   readonly many: false;
                 };
@@ -6028,6 +6071,10 @@ type ContractBase = Omit<
             readonly HeightUnit: {
               readonly kind: 'valueSet';
               readonly values: readonly ['CM', 'INCH'];
+            };
+            readonly MacroTargetMode: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['PERCENTAGES', 'GRAMS'];
             };
             readonly MeasurementType: {
               readonly kind: 'valueSet';
@@ -8412,6 +8459,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly macroTargetMode: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly targetCalories: {
                 readonly nullable: false;
                 readonly type: {
@@ -8428,6 +8479,14 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 8; readonly scale: 2 };
                 };
               };
+              readonly targetCarbsPercent: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 5; readonly scale: 2 };
+                };
+              };
               readonly targetFatG: {
                 readonly nullable: true;
                 readonly type: {
@@ -8436,12 +8495,28 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 8; readonly scale: 2 };
                 };
               };
+              readonly targetFatPercent: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 5; readonly scale: 2 };
+                };
+              };
               readonly targetProteinG: {
                 readonly nullable: true;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/numeric@1';
                   readonly typeParams: { readonly precision: 8; readonly scale: 2 };
+                };
+              };
+              readonly targetProteinPercent: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 5; readonly scale: 2 };
                 };
               };
               readonly tdeeKcal: {
@@ -8457,7 +8532,7 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly weightKgAtCalculation: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/numeric@1';
@@ -8493,10 +8568,14 @@ type ContractBase = Omit<
                 readonly goalType: { readonly column: 'goal_type' };
                 readonly heightCmAtCalculation: { readonly column: 'height_cm_at_calculation' };
                 readonly id: { readonly column: 'id' };
+                readonly macroTargetMode: { readonly column: 'macro_target_mode' };
                 readonly targetCalories: { readonly column: 'target_calories' };
                 readonly targetCarbsG: { readonly column: 'target_carbs_g' };
+                readonly targetCarbsPercent: { readonly column: 'target_carbs_percent' };
                 readonly targetFatG: { readonly column: 'target_fat_g' };
+                readonly targetFatPercent: { readonly column: 'target_fat_percent' };
                 readonly targetProteinG: { readonly column: 'target_protein_g' };
+                readonly targetProteinPercent: { readonly column: 'target_protein_percent' };
                 readonly tdeeKcal: { readonly column: 'tdee_kcal' };
                 readonly userId: { readonly column: 'user_id' };
                 readonly weightKgAtCalculation: { readonly column: 'weight_kg_at_calculation' };
@@ -10562,6 +10641,13 @@ type ContractBase = Omit<
               { readonly name: 'INCH'; readonly value: 'INCH' },
             ];
           };
+          readonly MacroTargetMode: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PERCENTAGES'; readonly value: 'PERCENTAGES' },
+              { readonly name: 'GRAMS'; readonly value: 'GRAMS' },
+            ];
+          };
           readonly MeasurementType: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -10800,6 +10886,10 @@ type ContractBase = Omit<
           readonly HeightUnit: readonly [
             { readonly name: 'CM'; readonly value: 'CM' },
             { readonly name: 'INCH'; readonly value: 'INCH' },
+          ];
+          readonly MacroTargetMode: readonly [
+            { readonly name: 'PERCENTAGES'; readonly value: 'PERCENTAGES' },
+            { readonly name: 'GRAMS'; readonly value: 'GRAMS' },
           ];
           readonly MeasurementType: readonly [
             { readonly name: 'WEIGHT'; readonly value: 'WEIGHT' },
