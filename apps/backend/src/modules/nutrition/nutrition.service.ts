@@ -42,7 +42,7 @@ type NutritionTargetWriteData = {
 
   targetCalories: string;
 
-  weightKgAtCalculation: string;
+  weightKgAtCalculation: string | null;
 };
 
 function toNumber(value: unknown): number {
@@ -427,21 +427,6 @@ export class NutritionService {
     userId: string,
     dto: SetManualTargetDto,
   ) {
-    const latestWeight =
-      await this.prisma.db.orm.public.BodyMeasurement
-        .where({
-          userId,
-          measurementType: "WEIGHT",
-        })
-        .orderBy((item) => item.measuredAt.desc())
-        .first();
-
-    if (!latestWeight) {
-      throw new BadRequestException(
-        "A weight measurement is required to save a manual nutrition target. Add your weight in body measurements first.",
-      );
-    }
-
     const macros = calculateMacros(
       dto.targetCalories,
       dto.macros,
@@ -452,9 +437,7 @@ export class NutritionService {
       formulaVersion: "manual-v1",
       goalType: dto.goalType,
 
-      weightKgAtCalculation:
-        toNumber(latestWeight.value).toFixed(2),
-
+      weightKgAtCalculation: null,
       heightCmAtCalculation: null,
       ageAtCalculation: null,
       calculationSex: null,

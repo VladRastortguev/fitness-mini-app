@@ -224,3 +224,28 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+.wellness-divider {
+  height: 1px;
+  margin: 20px 0;
+  background: #eeebf5;
+}
+
+.wellness-card > p {
+  color: #777487;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.wellness-card > button + button {
+  margin-top: 10px;
+}
+
+.wellness-card form > button + button {
+  margin-top: 8px;
+}
+
+.wellness-card .wellness-secondary {
+  background: #f1eff9;
+  color: #6558a4;
+}
