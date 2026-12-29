@@ -552,3 +552,21 @@
     flex-direction: column;
   }
 }
+
+.admin-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px 0 0;
+}
+
+.admin-pagination span {
+  color: #8d879d;
+  font-size: 12px;
+}
+
+.admin-pagination button {
+  margin: 0;
+}

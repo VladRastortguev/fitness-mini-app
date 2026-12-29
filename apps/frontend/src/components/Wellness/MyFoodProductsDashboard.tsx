@@ -61,7 +61,10 @@ interface FoodProduct {
 
 interface FoodProductsResponse {
   items: FoodProduct[];
+  page: number;
+  limit: number;
   total: number;
+  totalPages: number;
 }
 
 interface ServingFormValue {
@@ -100,28 +103,6 @@ function getStatusLabel(
   }
 }
 
-function getStatusClass(
-  product: FoodProduct,
-): string {
-  if (product.publicationStatus === "ARCHIVED") {
-    return "archived";
-  }
-
-  switch (product.moderationStatus) {
-    case "PENDING":
-      return "pending";
-
-    case "REJECTED":
-      return "rejected";
-
-    case "APPROVED":
-      return "approved";
-
-    default:
-      return "draft";
-  }
-}
-
 export default function MyFoodProductsDashboard({
   accessToken,
 }: Props) {
@@ -131,6 +112,12 @@ export default function MyFoodProductsDashboard({
 
   const [products, setProducts] =
     useState<FoodProduct[]>([]);
+
+    const [page, setPage] = useState(1);
+
+    const [total, setTotal] = useState(0);
+
+    const [totalPages, setTotalPages] = useState(1);
 
   const [categories, setCategories] =
     useState<FoodCategory[]>([]);
@@ -180,7 +167,7 @@ export default function MyFoodProductsDashboard({
       const [productResponse, categoryResponse] =
         await Promise.all([
           apiRequest<FoodProductsResponse>(
-            "/me/food-products",
+            `/me/food-products?page=${page}&limit=20`,
             {
               accessToken,
             },
@@ -194,8 +181,23 @@ export default function MyFoodProductsDashboard({
           ),
         ]);
 
-      setProducts(productResponse.items);
+      setTotal(productResponse.total);
+
+      const nextTotalPages = Math.max(
+        productResponse.totalPages,
+        1,
+      );
+
+      setTotalPages(nextTotalPages);
+
       setCategories(categoryResponse);
+
+      if (page > nextTotalPages) {
+        setPage(nextTotalPages);
+        return;
+      }
+
+      setProducts(productResponse.items);
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -205,7 +207,7 @@ export default function MyFoodProductsDashboard({
     } finally {
       setLoading(false);
     }
-  }, [accessToken]);
+  }, [accessToken, page]);
 
   useEffect(() => {
     void loadData();
@@ -417,7 +419,11 @@ export default function MyFoodProductsDashboard({
           : "Продукт успешно создан.",
       );
 
-      await loadData();
+      if (page !== 1) {
+        setPage(1);
+      } else {
+        await loadData();
+      }
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -858,7 +864,7 @@ export default function MyFoodProductsDashboard({
 
       <div className="wellness-card">
         <h3>
-          Мои продукты ({products.length})
+          Мои продукты ({total})
         </h3>
 
         {loading ? (
@@ -971,6 +977,37 @@ export default function MyFoodProductsDashboard({
                 </div>
               </article>
             ))}
+          </div>
+        )}
+
+        {total > 0 && !loading && (
+          <div className="wellness-pagination">
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() =>
+                setPage((current) =>
+                  Math.max(1, current - 1),
+                )
+              }
+            >
+              Назад
+            </button>
+
+            <span>
+              Страница {page} из {totalPages}
+              · Всего: {total}
+            </span>
+
+            <button
+              type="button"
+              disabled={page >= totalPages}
+              onClick={() =>
+                setPage((current) => current + 1)
+              }
+            >
+              Далее
+            </button>
           </div>
         )}
       </div>
