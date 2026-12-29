@@ -937,14 +937,27 @@ model FoodProductServing {
   quantityInBaseUnit   Decimal(as: string, precision: 10, scale: 2) @map("quantity_in_base_unit")
 
   isDefault            Boolean    @default(false) @map("is_default")
+  isActive             Boolean    @default(true) @map("is_active")
+
   sortOrder            Int        @default(0) @map("sort_order")
 
   product              FoodProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
   diaryEntries         FoodDiaryEntry[]
 
-  @@unique([productId, name])
+  @@index(
+    [productId, name],
+    unique: true,
+    where: sql`("is_active" = true)`,
+    name: "active_food_product_serving_name_key"
+  )
+
   @@index([productId, sortOrder])
-  @@check(expression: sql`("quantity_in_base_unit" > 0)`, name: "food_serving_quantity_positive")
+
+  @@check(
+    expression: sql`("quantity_in_base_unit" > 0)`,
+    name: "food_serving_quantity_positive"
+  )
+
   @@map("food_product_servings")
 }
 

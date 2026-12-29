@@ -20,6 +20,9 @@ export class FoodProductServingDto {
   @IsString()
   @MinLength(2)
   @MaxLength(80)
+  @IsOptional()
+  @IsUUID("4")
+  id?: string;
   name!: string;
 
   @Type(() => Number)

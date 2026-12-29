@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'d92571aaad9606289d6e227732295ca344e1cf9b263565772fc3c0df79a8face'>;
+  StorageHashBase<'2120b58c111304102613642ed4d6419b3bd6bbe218b3235aebb34876fc132aed'>;
 export type ExecutionHash =
   ExecutionHashBase<'5225e4aef31b0cb4bf2e6b1c6425490d84a5e84b36d607c8d6292140aede1a44'>;
 export type ProfileHash =
@@ -1131,6 +1131,7 @@ export namespace Models {
   };
   export type public_FoodProductServing = {
     id: FieldOutputTypes['public']['FoodProductServing']['id'];
+    isActive: FieldOutputTypes['public']['FoodProductServing']['isActive'];
     isDefault: FieldOutputTypes['public']['FoodProductServing']['isDefault'];
     name: FieldOutputTypes['public']['FoodProductServing']['name'];
     productId: FieldOutputTypes['public']['FoodProductServing']['productId'];
@@ -3281,6 +3282,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly is_active: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
                 readonly is_default: {
                   readonly dataType: 'pg/bool';
                   readonly codecId: 'pg/bool@1';
@@ -3322,8 +3333,15 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['product_id', 'name'] }];
+              uniques: readonly [];
               indexes: readonly [
+                {
+                  readonly name: 'active_food_product_serving_name_key_55cb3d0d';
+                  readonly prefix: 'active_food_product_serving_name_key';
+                  readonly columns: readonly ['product_id', 'name'];
+                  readonly where: '("is_active" = true)';
+                  readonly unique: true;
+                },
                 {
                   readonly name: 'food_product_servings_product_id_idx_22a2b7d2';
                   readonly prefix: 'food_product_servings_product_id_idx';
@@ -7966,6 +7984,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly isActive: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly isDefault: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
@@ -8021,6 +8043,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly id: { readonly column: 'id' };
+                readonly isActive: { readonly column: 'is_active' };
                 readonly isDefault: { readonly column: 'is_default' };
                 readonly name: { readonly column: 'name' };
                 readonly productId: { readonly column: 'product_id' };

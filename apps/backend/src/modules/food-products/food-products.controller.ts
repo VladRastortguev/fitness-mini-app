@@ -71,6 +71,17 @@ export class MyFoodProductsController {
     private readonly service: FoodProductsService,
   ) {}
 
+  @Get()
+  async list(
+    @CurrentAuth() auth: AuthContext,
+    @Query() query: QueryFoodProductsDto,
+  ) {
+    return this.service.listPersonal(
+      auth.userId,
+      query,
+    );
+  }
+
   @Post()
   async create(
     @CurrentAuth() auth: AuthContext,

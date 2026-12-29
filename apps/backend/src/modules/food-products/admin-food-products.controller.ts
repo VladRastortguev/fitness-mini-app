@@ -23,7 +23,10 @@ import { FoodProductsService } from "./food-products.service.js";
 import { QueryFoodProductsDto } from "./dto/query-food-products.dto.js";
 import { CreateAdminFoodProductDto } from "./dto/create-admin-food-product.dto.js";
 import { UpdateAdminFoodProductDto } from "./dto/update-admin-food-product.dto.js";
-import { FoodCategoryDto } from "./dto/food-category.dto.js";
+import {
+  CreateFoodCategoryDto,
+  UpdateFoodCategoryDto,
+} from "./dto/food-category.dto.js";
 
 // ============================================================
 // ADMIN FOOD PRODUCTS
@@ -104,15 +107,37 @@ export class AdminFoodCategoriesController {
     private readonly foodProductsService: FoodProductsService,
   ) {}
 
+  @Get()
+  async list() {
+    return this.foodProductsService.getCategories();
+  }
+
   @Post()
   async create(
     @CurrentAuth() auth: AuthContext,
-    @Body() dto: FoodCategoryDto,
+    @Body() dto: CreateFoodCategoryDto,
   ) {
     return this.foodProductsService.createCategory(
       auth,
       dto.name,
       dto.slug,
+    );
+  }
+
+  @Patch(":categoryId")
+  async update(
+    @CurrentAuth() auth: AuthContext,
+    @Param(
+      "categoryId",
+      new ParseUUIDPipe({ version: "4" }),
+    )
+    categoryId: string,
+    @Body() dto: UpdateFoodCategoryDto,
+  ) {
+    return this.foodProductsService.updateCategory(
+      auth,
+      categoryId,
+      dto,
     );
   }
 }

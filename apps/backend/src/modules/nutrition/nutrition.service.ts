@@ -632,6 +632,7 @@ export class NutritionService {
         .where({
           id: dto.servingId,
           productId: product.id,
+          isActive: true,
         })
         .first();
 

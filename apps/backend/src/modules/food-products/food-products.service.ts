@@ -12,6 +12,12 @@ import type { AuthContext } from "../../common/auth/auth.types.js";
 import { CreateFoodProductDto } from "./dto/create-food-product.dto.js";
 import { UpdateFoodProductDto } from "./dto/update-food-product.dto.js";
 import { QueryFoodProductsDto } from "./dto/query-food-products.dto.js";
+import { UpdateFoodCategoryDto } from "./dto/food-category.dto.js";
+
+import {
+  and,
+  or,
+} from "@prisma/orm-postgres/orm-client";
 
 @Injectable()
 export class FoodProductsService {
@@ -65,7 +71,10 @@ export class FoodProductsService {
 
   private async getServings(productId: string) {
     const rows = await this.prisma.db.orm.public.FoodProductServing
-      .where({ productId })
+      .where({
+        productId,
+        isActive: true,
+      })
       .orderBy((item) => item.sortOrder.asc())
       .all();
 
@@ -109,66 +118,151 @@ export class FoodProductsService {
   ) {
     const db = this.prisma.db.orm.public;
 
-    const [globalProducts, personalProducts] =
-      await Promise.all([
-        db.FoodProduct
-          .where({
-            ownerUserId: null,
-            publicationStatus: "PUBLISHED",
-          })
-          .orderBy((item) => item.name.asc())
-          .limit(500)
-          .all(),
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
 
-        db.FoodProduct
-          .where({ ownerUserId: userId })
-          .orderBy((item) => item.updatedAt.desc())
-          .limit(500)
-          .all(),
-      ]);
+    const offset = (page - 1) * limit;
 
-    let items = [
-      ...globalProducts,
-      ...personalProducts,
-    ];
+    const search = query.q?.trim();
 
-    if (query.categoryId) {
-      items = items.filter(
-        (item) => item.categoryId === query.categoryId,
+    const filteredQuery = db.FoodProduct
+      .where((product) =>
+        or(
+          and(
+            product.ownerUserId.isNull(),
+            product.publicationStatus.eq("PUBLISHED"),
+          ),
+          and(
+            product.ownerUserId.eq(userId),
+            product.publicationStatus.neq("ARCHIVED"),
+          ),
+        ),
+      )
+      .with((products) =>
+        query.categoryId !== undefined
+          ? products.where({
+              categoryId: query.categoryId,
+            })
+          : undefined,
+      )
+      .with((products) =>
+        query.publicationStatus !== undefined
+          ? products.where({
+              publicationStatus: query.publicationStatus,
+            })
+          : undefined,
+      )
+      .with((products) =>
+        search
+          ? products.where((product) =>
+              or(
+                product.name.ilike(`%${search}%`),
+                product.brand.ilike(`%${search}%`),
+                product.description.ilike(`%${search}%`),
+              ),
+            )
+          : undefined,
       );
-    }
 
-    if (query.publicationStatus) {
-      items = items.filter(
-        (item) =>
-          item.publicationStatus === query.publicationStatus,
-      );
-    }
+    const [rows, count] = await Promise.all([
+      filteredQuery
+        .orderBy([
+          (product) => product.name.asc(),
+          (product) => product.id.asc(),
+        ])
+        .limit(limit)
+        .offset(offset)
+        .all(),
 
-    if (query.q?.trim()) {
-      const search = query.q
-        .trim()
-        .toLocaleLowerCase("ru");
+      filteredQuery.aggregate((aggregate) => ({
+        total: aggregate.count(),
+      })),
+    ]);
 
-      items = items.filter((item) =>
-        [
-          item.name,
-          item.brand ?? "",
-          item.description ?? "",
-        ]
-          .join(" ")
-          .toLocaleLowerCase("ru")
-          .includes(search),
-      );
-    }
-
-    const serialized = await Promise.all(
-      items.map((item) => this.serializeProduct(item)),
+    const items = await Promise.all(
+      rows.map((item) =>
+        this.serializeProduct(item),
+      ),
     );
 
     return {
-      items: serialized,
-      total: serialized.length,
+      items,
+      page,
+      limit,
+      total: count.total,
+      totalPages: Math.ceil(count.total / limit),
+    };
+  }
+
+  async listPersonal(
+    userId: string,
+    query: QueryFoodProductsDto,
+  ) {
+    const db = this.prisma.db.orm.public;
+
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
+    const offset = (page - 1) * limit;
+
+    const search = query.q?.trim();
+
+    const filteredQuery = db.FoodProduct
+      .where({
+        ownerUserId: userId,
+      })
+      .with((products) =>
+        query.categoryId !== undefined
+          ? products.where({
+              categoryId: query.categoryId,
+            })
+          : undefined,
+      )
+      .with((products) =>
+        query.publicationStatus !== undefined
+          ? products.where({
+              publicationStatus: query.publicationStatus,
+            })
+          : undefined,
+      )
+      .with((products) =>
+        search
+          ? products.where((product) =>
+              or(
+                product.name.ilike(`%${search}%`),
+                product.brand.ilike(`%${search}%`),
+                product.description.ilike(`%${search}%`),
+              ),
+            )
+          : undefined,
+      );
+
+    const [rows, count] = await Promise.all([
+      filteredQuery
+        .orderBy([
+          (product) => product.updatedAt.desc(),
+          (product) => product.id.desc(),
+        ])
+        .limit(limit)
+        .offset(offset)
+        .all(),
+
+      filteredQuery.aggregate((aggregate) => ({
+        total: aggregate.count(),
+      })),
+    ]);
+
+    const items = await Promise.all(
+      rows.map((item) =>
+        this.serializeProduct(item),
+      ),
+    );
+
+    return {
+      items,
+      page,
+      limit,
+      total: count.total,
+      totalPages: Math.ceil(count.total / limit),
     };
   }
 
@@ -243,6 +337,7 @@ export class FoodProductsService {
             isDefault:
               serving.isDefault ??
               (index === 0),
+            isActive: true,
             sortOrder: index,
           });
         }
@@ -342,23 +437,84 @@ export class FoodProductsService {
       }
 
       if (dto.servings !== undefined) {
-        await tx.orm.public.FoodProductServing
-          .where({ productId })
-          .deleteAll();
+        const existingServings =
+          await tx.orm.public.FoodProductServing
+            .where({ productId })
+            .all();
 
-        for (let index = 0; index < dto.servings.length; index++) {
+        const existingIds = new Set(
+          existingServings.map((item) => item.id),
+        );
+
+        const submittedIds = dto.servings
+          .map((item) => item.id)
+          .filter((id): id is string => Boolean(id));
+
+        if (
+          new Set(submittedIds).size !== submittedIds.length
+        ) {
+          throw new BadRequestException(
+            "A serving cannot be submitted more than once.",
+          );
+        }
+
+        for (const id of submittedIds) {
+          if (!existingIds.has(id)) {
+            throw new BadRequestException(
+              "Serving does not belong to this product.",
+            );
+          }
+        }
+
+        // Деактивируем прежний список, но не удаляем записи.
+        await tx.orm.public.FoodProductServing
+          .where({
+            productId,
+            isActive: true,
+          })
+          .updateAll({
+            isActive: false,
+          });
+
+        // Обновляем существующие порции и создаём новые.
+        for (
+          let index = 0;
+          index < dto.servings.length;
+          index++
+        ) {
           const serving = dto.servings[index];
 
-          await tx.orm.public.FoodProductServing.create({
-            productId,
+          const data = {
             name: serving.name.trim(),
+
             quantityInBaseUnit:
               serving.quantityInBaseUnit.toFixed(2),
+
             isDefault:
-              serving.isDefault ??
-              (index === 0),
+              serving.isDefault ?? (index === 0),
+
             sortOrder: index,
-          });
+
+            isActive: true,
+          };
+
+          if (serving.id) {
+            const updatedServing =
+              await tx.orm.public.FoodProductServing
+                .whereUnique({ id: serving.id })
+                .updateFirst(data);
+
+              if (!updatedServing) {
+                throw new NotFoundException(
+                  "Food product serving not found.",
+                );
+              }
+          } else {
+            await tx.orm.public.FoodProductServing.create({
+              productId,
+              ...data,
+            });
+          }
         }
       }
 
@@ -522,42 +678,70 @@ export class FoodProductsService {
   ) {
     const db = this.prisma.db.orm.public;
 
-    const rows = await db.FoodProduct
-      .where({ ownerUserId: null })
-      .orderBy((item) => item.createdAt.desc())
-      .limit(500)
-      .all();
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
 
-    let items = rows;
+    const offset = (page - 1) * limit;
 
-    if (query.publicationStatus) {
-      items = items.filter(
-        (item) =>
-          item.publicationStatus === query.publicationStatus,
+    const search = query.q?.trim();
+
+    const filteredQuery = db.FoodProduct
+      .where({
+        ownerUserId: null,
+      })
+      .with((products) =>
+        query.publicationStatus !== undefined
+          ? products.where({
+              publicationStatus: query.publicationStatus,
+            })
+          : undefined,
+      )
+      .with((products) =>
+        query.categoryId !== undefined
+          ? products.where({
+              categoryId: query.categoryId,
+            })
+          : undefined,
+      )
+      .with((products) =>
+        search
+          ? products.where((product) =>
+              or(
+                product.name.ilike(`%${search}%`),
+                product.brand.ilike(`%${search}%`),
+                product.description.ilike(`%${search}%`),
+              ),
+            )
+          : undefined,
       );
-    }
 
-    if (query.categoryId) {
-      items = items.filter(
-        (item) => item.categoryId === query.categoryId,
-      );
-    }
+    const [rows, count] = await Promise.all([
+      filteredQuery
+        .orderBy([
+          (product) => product.createdAt.desc(),
+          (product) => product.id.desc(),
+        ])
+        .limit(limit)
+        .offset(offset)
+        .all(),
 
-    if (query.q?.trim()) {
-      const search = query.q.trim().toLowerCase();
+      filteredQuery.aggregate((aggregate) => ({
+        total: aggregate.count(),
+      })),
+    ]);
 
-      items = items.filter((item) =>
-        `${item.name} ${item.brand ?? ""}`
-          .toLowerCase()
-          .includes(search),
-      );
-    }
+    const items = await Promise.all(
+      rows.map((item) =>
+        this.serializeProduct(item),
+      ),
+    );
 
     return {
-      items: await Promise.all(
-        items.map((item) => this.serializeProduct(item)),
-      ),
-      total: items.length,
+      items,
+      page,
+      limit,
+      total: count.total,
+      totalPages: Math.ceil(count.total / limit),
     };
   }
 
@@ -604,6 +788,7 @@ export class FoodProductsService {
             isDefault:
               serving.isDefault ??
               (index === 0),
+            isActive: true,
             sortOrder: index,
           });
         }
@@ -708,24 +893,70 @@ export class FoodProductsService {
         });
 
       if (dto.servings !== undefined) {
-        await tx.orm.public.FoodProductServing
+        const currentServings = await tx.orm.public.FoodProductServing
           .where({ productId })
-          .deleteAll();
+          .all();
 
-        for (let index = 0; index < dto.servings.length; index++) {
-          const serving = dto.servings[index];
+        const currentServingIds = new Set(
+          currentServings.map((item) => item.id),
+        );
 
-          await tx.orm.public.FoodProductServing.create({
-            productId,
-            name: serving.name.trim(),
-            quantityInBaseUnit:
-              serving.quantityInBaseUnit.toFixed(2),
-            isDefault:
-              serving.isDefault ??
-              (index === 0),
-            sortOrder: index,
-          });
+        const incomingServingIds = dto.servings
+          .map((serving) => serving.id)
+          .filter((id): id is string => id !== undefined);
+
+        if (
+          new Set(incomingServingIds).size !==
+            incomingServingIds.length
+        ) {
+          throw new BadRequestException(
+            "One serving cannot be included more than once.",
+          );
         }
+
+        for (const servingId of incomingServingIds) {
+          if (!currentServingIds.has(servingId)) {
+            throw new BadRequestException(
+              "Serving does not belong to this food product.",
+            );
+          }
+        }
+
+        await tx.orm.public.FoodProductServing
+          .where({ productId, isActive: true })
+          .updateAll({ isActive: false });
+
+          for (let index = 0; index < dto.servings.length; index++) {
+            const serving = dto.servings[index];
+
+            const data = {
+              name: serving.name.trim(),
+              quantityInBaseUnit:
+                serving.quantityInBaseUnit.toFixed(2),
+              isDefault:
+                serving.isDefault ??
+                (index === 0),
+              sortOrder: index,
+              isActive: true,
+            };
+
+            if (serving.id !== undefined) {
+              const updatedServing = await tx.orm.public.FoodProductServing
+                .whereUnique({ id: serving.id })
+                .updateFirst(data);
+
+              if (!updatedServing) {
+                throw new NotFoundException(
+                  "Food product serving not found.",
+                );
+              }
+            } else {
+              await tx.orm.public.FoodProductServing.create({
+                productId,
+                ...data,
+              });
+            }
+          }
       }
 
       await tx.orm.public.AdminAuditLog.create({
@@ -922,5 +1153,93 @@ export class FoodProductsService {
     });
 
     return category;
+  }
+
+  async updateCategory(
+    actor: AuthContext,
+    categoryId: string,
+    dto: UpdateFoodCategoryDto,
+  ) {
+    if (
+      dto.name === undefined &&
+      dto.slug === undefined
+    ) {
+      throw new BadRequestException(
+        "At least one category field must be provided.",
+      );
+    }
+
+    const db = this.prisma.db.orm.public;
+
+    const current = await db.FoodCategory
+      .whereUnique({ id: categoryId })
+      .first();
+
+    if (!current) {
+      throw new NotFoundException(
+        "Food category not found.",
+      );
+    }
+
+    const name =
+      dto.name !== undefined
+        ? dto.name.trim()
+        : current.name;
+
+    const slug =
+      dto.slug !== undefined
+        ? dto.slug.trim().toLowerCase()
+        : current.slug;
+
+    const categories = await db.FoodCategory.all();
+
+    const duplicate = categories.some(
+      (category) =>
+        category.id !== categoryId &&
+        (
+          category.name.trim().toLowerCase() ===
+            name.toLowerCase() ||
+          category.slug.toLowerCase() ===
+            slug.toLowerCase()
+        ),
+    );
+
+    if (duplicate) {
+      throw new ConflictException(
+        "Category name or slug already exists.",
+      );
+    }
+
+    const updated = await db.FoodCategory
+      .whereUnique({ id: categoryId })
+      .updateFirst({
+        name,
+        slug,
+      });
+
+    if (!updated) {
+      throw new NotFoundException(
+        "Food category not found.",
+      );
+    }
+
+    await db.AdminAuditLog.create({
+      adminId: actor.userId,
+      action: "FOOD_CATEGORY_UPDATED",
+      entityType: "FOOD_PRODUCT",
+      entityId: null,
+      beforeData: {
+        categoryId,
+        name: current.name,
+        slug: current.slug,
+      },
+      afterData: {
+        categoryId,
+        name: updated.name,
+        slug: updated.slug,
+      },
+    });
+
+    return updated;
   }
 }
