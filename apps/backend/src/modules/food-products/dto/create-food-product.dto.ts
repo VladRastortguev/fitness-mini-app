@@ -17,12 +17,13 @@ import {
 import { Type } from "class-transformer";
 
 export class FoodProductServingDto {
-  @IsString()
-  @MinLength(2)
-  @MaxLength(80)
   @IsOptional()
   @IsUUID("4")
   id?: string;
+
+  @IsString()
+  @MinLength(2)
+  @MaxLength(80)
   name!: string;
 
   @Type(() => Number)

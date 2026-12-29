@@ -25,6 +25,14 @@ interface FoodProduct {
   }>;
 }
 
+interface FoodProductsResponse {
+  items: FoodProduct[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
 interface DiaryResponse {
   date: string;
   totals: {
@@ -73,6 +81,18 @@ export default function NutritionDashboard({
   const [products, setProducts] =
     useState<FoodProduct[]>([]);
 
+  const [productsPage, setProductsPage] =
+    useState(1);
+
+  const [productsTotal, setProductsTotal] =
+    useState(0);
+
+  const [productsTotalPages, setProductsTotalPages] =
+    useState(1);
+
+  const [productsLoading, setProductsLoading] =
+    useState(true);
+
   const [diary, setDiary] =
     useState<DiaryResponse | null>(null);
 
@@ -107,22 +127,39 @@ export default function NutritionDashboard({
   );
 
   const loadProducts = useCallback(async () => {
-    const params = new URLSearchParams();
+    setProductsLoading(true);
 
-    if (search.trim()) {
-      params.set("q", search.trim());
+    try {
+      const params = new URLSearchParams({
+        page: String(productsPage),
+        limit: "20",
+      });
+
+      if (search.trim()) {
+        params.set("q", search.trim());
+      }
+
+      const response =
+        await apiRequest<FoodProductsResponse>(
+          `/food-products?${params.toString()}`,
+          { accessToken },
+        );
+
+      setProducts(response.items);
+
+      setProductsTotal(response.total);
+
+      setProductsTotalPages(
+        Math.max(response.totalPages, 1),
+      );
+    } finally {
+      setProductsLoading(false);
     }
-
-    const response = await apiRequest<{
-      items: FoodProduct[];
-      total: number;
-    }>(
-      `/food-products?${params.toString()}`,
-      { accessToken },
-    );
-
-    setProducts(response.items);
-  }, [accessToken, search]);
+  }, [
+    accessToken,
+    search,
+    productsPage,
+  ]);
 
   const loadDiary = useCallback(async () => {
     const response =
@@ -142,22 +179,14 @@ export default function NutritionDashboard({
       setError("");
 
       try {
-        const [productResponse, diaryResponse] =
-          await Promise.all([
-            apiRequest<{ items: FoodProduct[] }>(
-              "/food-products",
-              { accessToken },
-            ),
-
-            apiRequest<DiaryResponse>(
-              `/me/nutrition/diary?date=${encodeURIComponent(date)}`,
-              { accessToken },
-            ),
-          ]);
+        const diaryResponse =
+          await apiRequest<DiaryResponse>(
+            `/me/nutrition/diary?date=${encodeURIComponent(date)}`,
+            { accessToken },
+          );
 
         if (cancelled) return;
 
-        setProducts(productResponse.items);
         setDiary(diaryResponse);
       } catch (requestError) {
         if (!cancelled) {
@@ -338,9 +367,11 @@ export default function NutritionDashboard({
                 <span>Поиск продукта</span>
                 <input
                   value={search}
-                  onChange={(event) =>
+                  onChange={(event) => {
                     setSearch(event.target.value)
-                  }
+                    setProductsPage(1);
+                    setSelectedProduct("");
+                  }}
                   placeholder="Например, овсянка"
                 />
               </label>
@@ -385,6 +416,43 @@ export default function NutritionDashboard({
                   ))}
                 </select>
               </label>
+
+              <div className="wellness-pagination">
+                <button
+                  type="button"
+                  disabled={
+                    productsLoading ||
+                    productsPage <= 1
+                  }
+                  onClick={() => {
+                    setProductsPage((page) =>
+                      Math.max(1, page - 1),
+                    );
+                    setSelectedProduct("");
+                  }}
+                >
+                  Назад
+                </button>
+
+                <span>
+                  {productsTotal} продуктов ·
+                  Страница {productsPage} из {productsTotalPages}
+                </span>
+
+                <button
+                  type="button"
+                  disabled={
+                    productsLoading ||
+                    productsPage >= productsTotalPages
+                  }
+                  onClick={() => {
+                    setProductsPage((page) => page + 1);
+                    setSelectedProduct("");
+                  }}
+                >
+                  Далее
+                </button>
+              </div>
 
               <label>
                 <span>Приём пищи</span>
