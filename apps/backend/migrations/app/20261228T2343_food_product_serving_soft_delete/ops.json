@@ -1,0 +1,171 @@
+[
+  {
+    "id": "dropConstraint.food_product_servings.food_product_servings_product_id_name_key",
+    "label": "Drop constraint \"food_product_servings_product_id_name_key\" on \"food_product_servings\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "food_product_servings_product_id_name_key",
+        "table": "food_product_servings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"food_product_servings_product_id_name_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "food_product_servings_product_id_name_key",
+          "public",
+          "\"public\".\"food_product_servings\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"food_product_servings_product_id_name_key\" on \"food_product_servings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"food_product_servings_product_id_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"food_product_servings\" DROP CONSTRAINT \"food_product_servings_product_id_name_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"food_product_servings_product_id_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "food_product_servings_product_id_name_key",
+          "public",
+          "\"public\".\"food_product_servings\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"food_product_servings_product_id_name_key\" on \"food_product_servings\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.food_product_servings.is_active",
+    "label": "Add column \"is_active\" to \"food_product_servings\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "is_active",
+        "table": "food_product_servings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"is_active\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "food_product_servings",
+          "is_active"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"is_active\" on \"food_product_servings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"is_active\"",
+        "sql": "ALTER TABLE \"public\".\"food_product_servings\" ADD COLUMN \"is_active\" bool DEFAULT true NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"is_active\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "food_product_servings",
+          "is_active"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"is_active\" on \"food_product_servings\""
+        }
+      },
+      {
+        "description": "verify column \"is_active\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "food_product_servings",
+          "is_active",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"is_active\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "food_product_servings",
+          "is_active",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.food_product_servings.active_food_product_serving_name_key_55cb3d0d",
+    "label": "Create index \"active_food_product_serving_name_key_55cb3d0d\" on \"food_product_servings\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "active_food_product_serving_name_key_55cb3d0d",
+        "table": "food_product_servings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"active_food_product_serving_name_key_55cb3d0d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"active_food_product_serving_name_key_55cb3d0d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"active_food_product_serving_name_key_55cb3d0d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"active_food_product_serving_name_key_55cb3d0d\"",
+        "sql": "CREATE UNIQUE INDEX \"active_food_product_serving_name_key_55cb3d0d\" ON \"public\".\"food_product_servings\" (\"product_id\", \"name\") WHERE ((\"is_active\" = true))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"active_food_product_serving_name_key_55cb3d0d\" exists on \"food_product_servings\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"active_food_product_serving_name_key_55cb3d0d\"",
+          "i",
+          "I",
+          "\"public\".\"food_product_servings\"",
+          "btree",
+          "[\"product_id\",\"name\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  }
+]

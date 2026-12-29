@@ -3570,6 +3570,13 @@
                   "kind": "scalar"
                 }
               },
+              "isActive": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "isDefault": {
                 "nullable": false,
                 "type": {
@@ -3647,6 +3654,9 @@
               "fields": {
                 "id": {
                   "column": "id"
+                },
+                "isActive": {
+                  "column": "is_active"
                 },
                 "isDefault": {
                   "column": "is_default"
@@ -10024,6 +10034,15 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
+                "is_active": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
                 "is_default": {
                   "codecId": "pg/bool@1",
                   "dataType": "pg/bool",
@@ -10087,6 +10106,16 @@
               "indexes": [
                 {
                   "columns": [
+                    "product_id",
+                    "name"
+                  ],
+                  "name": "active_food_product_serving_name_key_55cb3d0d",
+                  "prefix": "active_food_product_serving_name_key",
+                  "unique": true,
+                  "where": "(\"is_active\" = true)"
+                },
+                {
+                  "columns": [
                     "product_id"
                   ],
                   "name": "food_product_servings_product_id_idx_22a2b7d2",
@@ -10108,14 +10137,7 @@
                   "id"
                 ]
               },
-              "uniques": [
-                {
-                  "columns": [
-                    "product_id",
-                    "name"
-                  ]
-                }
-              ]
+              "uniques": []
             },
             "food_products": {
               "checks": [
@@ -14065,7 +14087,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d92571aaad9606289d6e227732295ca344e1cf9b263565772fc3c0df79a8face"
+    "storageHash": "2120b58c111304102613642ed4d6419b3bd6bbe218b3235aebb34876fc132aed"
   },
   "execution": {
     "executionHash": "5225e4aef31b0cb4bf2e6b1c6425490d84a5e84b36d607c8d6292140aede1a44",

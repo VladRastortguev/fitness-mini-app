@@ -16,6 +16,7 @@ import NutritionDashboard from "./components/Wellness/NutritionDashboard";
 import CycleDashboard from "./components/Wellness/CycleDashboard";
 import AnalyticsDashboard from "./components/Wellness/AnalyticsDashboard";
 import NotificationSettings from "./components/Wellness/NotificationSettings";
+import MyFoodProductsDashboard from "./components/Wellness/MyFoodProductsDashboard";
 
 import "./App.css";
 
@@ -644,6 +645,10 @@ export default function App() {
       />
 
       <NutritionDashboard
+        accessToken={accessToken}
+      />
+
+      <MyFoodProductsDashboard
         accessToken={accessToken}
       />
 

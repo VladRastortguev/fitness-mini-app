@@ -8,14 +8,27 @@ import { adminApi } from "../../../lib/admin-api";
 
 interface FoodProduct {
   id: string;
+  categoryId: string | null;
   name: string;
   brand: string | null;
+  description: string | null;
+
   nutritionBasis: "GRAM" | "MILLILITER";
+
   caloriesPer100: string;
   proteinPer100: string;
   fatPer100: string;
   carbsPer100: string;
+
   publicationStatus: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+
+  servings: Array<{
+    id: string;
+    name: string;
+    quantityInBaseUnit: string;
+    isDefault: boolean;
+    isActive: boolean;
+  }>;
 }
 
 interface FoodProductResponse {
@@ -46,6 +59,9 @@ export default function FoodProductsPage() {
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  const [editingProductId, setEditingProductId] =
+    useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -88,22 +104,41 @@ export default function FoodProductsPage() {
     setError("");
     setSuccess("");
 
-    try {
-      await adminApi("/admin/food-products", {
-        method: "POST",
-        body: {
-          name,
-          brand: brand || null,
-          nutritionBasis: basis,
-          caloriesPer100: Number(calories),
-          proteinPer100: Number(protein),
-          fatPer100: Number(fat),
-          carbsPer100: Number(carbs),
-          servings: [],
-          publicationStatus: "DRAFT",
-        },
-      });
+    const isEditing = editingProductId !== null;
 
+    try {
+      const payload = {
+        name,
+        brand: brand || null,
+        nutritionBasis: basis,
+        caloriesPer100: Number(calories),
+        proteinPer100: Number(protein),
+        fatPer100: Number(fat),
+        carbsPer100: Number(carbs),
+      };
+
+      if (editingProductId) {
+        // Обновляем существующий продукт
+        await adminApi(
+          `/admin/food-products/${editingProductId}`,
+          {
+            method: "PATCH",
+            body: payload,
+          },
+        );
+      } else {
+        // Создаём новый продукт
+        await adminApi("/admin/food-products", {
+          method: "POST",
+          body: {
+            ...payload,
+            servings: [],
+            publicationStatus: "DRAFT",
+          },
+        });
+      }
+
+      // Очищаем форму
       setName("");
       setBrand("");
       setCalories("0");
@@ -111,14 +146,21 @@ export default function FoodProductsPage() {
       setFat("0");
       setCarbs("0");
 
-      setSuccess("Продукт создан.");
+      // Выключаем режим редактирования
+      setEditingProductId(null);
+
+      setSuccess(
+        isEditing
+          ? "Продукт успешно обновлён."
+          : "Продукт успешно создан.",
+      );
 
       await load();
     } catch (requestError) {
       setError(
         requestError instanceof Error
           ? requestError.message
-          : "Не удалось создать продукт.",
+          : "Не удалось сохранить продукт.",
       );
     } finally {
       setBusy(false);
@@ -192,6 +234,22 @@ export default function FoodProductsPage() {
     } finally {
       setBusy(false);
     }
+  }
+
+  function startEdit(product: FoodProduct) {
+    setEditingProductId(product.id);
+
+    setName(product.name);
+    setBrand(product.brand ?? "");
+    setBasis(product.nutritionBasis);
+
+    setCalories(product.caloriesPer100);
+    setProtein(product.proteinPer100);
+    setFat(product.fatPer100);
+    setCarbs(product.carbsPer100);
+
+    setError("");
+    setSuccess("");
   }
 
   return (
@@ -374,6 +432,15 @@ export default function FoodProductsPage() {
 
                     <td>
                       <div className="admin-actions">
+                        <button
+                          type="button"
+                          className="admin-small-button"
+                          disabled={busy}
+                          onClick={() => startEdit(item)}
+                        >
+                          Изменить
+                        </button>
+
                         {item.publicationStatus === "DRAFT" && (
                           <button
                             className="admin-small-button"
